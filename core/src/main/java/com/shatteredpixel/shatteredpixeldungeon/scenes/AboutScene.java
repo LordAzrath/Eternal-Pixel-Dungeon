@@ -118,27 +118,31 @@ public class AboutScene extends PixelScene {
 				}
 			}
 		};
-		epd.icon(Icons.ESTRANGED.get());
+		epd.icon(Icons.INFO.get());
 		epd.setRect(insets.left + w/2 - (modBtnSize+1)*1.5f, insets.top+padding, modBtnSize, modBtnSize);
 		add(epd);
 
 		if (selectedVersion == ChangesScene.MOD_VERS.EPD) {
-			CreditsBlock estranged = new CreditsBlock(true, Window.WHITE,
-					"EstRanged Pixel Dungeon",
+			float creditLeft = landscape() ? (w - fullWidth)/2f - 6 : (w - fullWidth)/2f;
+			CreditsBlock eternal = new CreditsBlock(true, Window.WHITE,
+					"Eternal Pixel Dungeon",
+					Icons.INFO.get(),
+					"Developed by: _LordAzrath_\nAn independent Pixel Dungeon project built on the open-source Estranged Pixel Dungeon codebase.",
+					"Project repository",
+					"https://github.com/LordAzrath/Eternal-Pixel-Dungeon");
+			eternal.setRect(creditLeft, spd.bottom()+5, 120, 0);
+			content.add(eternal);
+
+			CreditsBlock source = new CreditsBlock(false, Window.WHITE,
+					"Original source: Estranged Pixel Dungeon",
 					Icons.ESTRANGED.get(),
-					"Developed by: _miaomix_\nBased on Re-Arranged Pixel Dungeon and Shattered Pixel Dungeon's open source",
-					"GitHub repository",
+					"Original project maintained by: _miaomix_\nDerived from Re-ARranged Pixel Dungeon and Shattered Pixel Dungeon.",
+					"Original source repository",
 					"https://github.com/ijulee/estranged-pixel-dungeon");
+			source.setRect(creditLeft, eternal.bottom()+6, 120, 0);
+			content.add(source);
 
-			if (landscape()){
-				estranged.setRect((w - fullWidth)/2f - 6, spd.bottom()+5, 120, 0);
-			} else {
-				estranged.setRect((w - fullWidth)/2f, spd.bottom()+5, 120, 0);
-			}
-			content.add(estranged);
-
-			content.setSize( fullWidth, estranged.bottom()+10 + insets.bottom );
-
+			content.setSize(fullWidth, source.bottom()+10 + insets.bottom);
 		} else if (selectedVersion == ChangesScene.MOD_VERS.RPD) {
 			//*** ReArranged Pixel Dungeon Credits ***
 			CreditsBlock arranged = new CreditsBlock(true, Window.WHITE,
