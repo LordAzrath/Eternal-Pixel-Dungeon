@@ -45,6 +45,27 @@ make_wrapper epd-version version
 make_wrapper epd-doctor doctor
 make_wrapper epd-shortcuts shortcuts
 make_wrapper epd-setup install-shortcuts
+make_wrapper Help help
+make_wrapper Update update
+make_wrapper Pull pull
+make_wrapper Deps deps
+make_wrapper Test test
+make_wrapper Tests test
+make_wrapper Check check
+make_wrapper Verify verify
+make_wrapper Lint lint
+make_wrapper Build build
+make_wrapper Android android
+make_wrapper Release release
+make_wrapper Clean clean
+make_wrapper Status status
+make_wrapper Log log
+make_wrapper Version version
+make_wrapper Doctor doctor
+make_wrapper Diagnose diagnose
+make_wrapper Upstream upstream
+make_wrapper Shortcuts shortcuts
+make_wrapper Setup install-shortcuts
 echo "Eternal Pixel Dungeon shortcuts installed in: $BIN"
 echo "Try: epd, Eternal Update, epd-test, epd-status"
 case ":$PATH:" in *":$BIN:"*) ;; *) echo "Add to PATH: export PATH=\"$BIN:\$PATH\"" ;; esac
