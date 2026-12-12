@@ -1,6 +1,7 @@
 apply plugin: 'com.android.application'
 
 android {
+    // Retain the inherited source namespace for launcher and manifest compatibility.
     namespace 'com.shatteredpixel.shatteredpixeldungeon.android'
     compileSdk appAndroidCompileSDK
     compileOptions.sourceCompatibility = compileOptions.targetCompatibility = appJavaCompatibility
@@ -15,7 +16,7 @@ android {
         versionName appVersionName
 
         minSdkVersion appAndroidMinSDK
-        targetSdk 34
+        targetSdk appAndroidTargetSDK
         resourceConfigurations += ['en_US', 'cs', 'de', 'el', 'es', 'fr', 'hu', 'in', 'it', 'ja', 'ko', 'nl', 'pl', 'pt', 'ru', 'tr', 'uk', 'vi', 'zh_CN']
 
     }
