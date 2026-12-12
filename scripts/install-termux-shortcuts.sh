@@ -45,6 +45,9 @@ make_wrapper epd-version version
 make_wrapper epd-doctor doctor
 make_wrapper epd-shortcuts shortcuts
 make_wrapper epd-setup install-shortcuts
+make_wrapper epd-help help
+make_wrapper epd-branch branch
+make_wrapper epd-diagnose diagnose
 make_wrapper Help help
 make_wrapper Update update
 make_wrapper Pull pull
