@@ -22,7 +22,12 @@ EOF
     chmod 755 "$target"
 }
 
-make_command epd help
+cat > "$BIN/epd" <<EOF
+#!/usr/bin/env sh
+exec "$ROOT/scripts/epd" "\$@"
+EOF
+chmod 755 "$BIN/epd"
+
 make_command epd-update update
 make_command epd-deps deps
 make_command epd-test test
