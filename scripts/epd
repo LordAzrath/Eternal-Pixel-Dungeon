@@ -12,6 +12,7 @@ if [ "$COMMAND" = "Eternal" ] || [ "$COMMAND" = "eternal" ]; then
     COMMAND=${1:-help}
 fi
 shift 2>/dev/null || true
+COMMAND=$(printf '%s' "$COMMAND" | tr '[:upper:]' '[:lower:]')
 
 case "$COMMAND" in
     help|-h|--help)
