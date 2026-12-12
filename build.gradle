@@ -18,7 +18,7 @@ allprojects {
         appVersionName = file("$rootDir/VERSION").text.trim()
 
         // Keep the existing integer code: it participates in Android and save compatibility.
-        appVersionCode = 891 + 115 // 1006; inherited save/version compatibility baseline
+        appVersionCode = 1007 // Monotonically increasing Android version code
 
         appJavaCompatibility = JavaVersion.VERSION_11
 
