@@ -87,7 +87,8 @@ case "$COMMAND" in
     printf '%s\n' "General: epd, eternal, Eternal, EPD" \
       "Standalone: Update, Pull, Deps, Test, Tests, Check, Verify, Lint, Build, Android, Release, Clean, Status, Log, Version, Doctor, Diagnose, Upstream, Shortcuts, Setup" "Updates: epd-update, epd-pull, epd-upstream" \
       "Builds: epd-build, epd-android, epd-release, epd-clean" "Tests: epd-test, epd-check, epd-verify, epd-lint" \
-      "Info: epd-status, epd-log, epd-version, epd-doctor" "Setup: epd-setup, epd-shortcuts"
+      "Info: epd-status, epd-log, epd-version, epd-doctor, epd-diagnose" \\
+      "Maintenance: epd-branch, epd-clean" "Setup: epd-setup, epd-shortcuts"
     ;;
   install-shortcuts|setup-shortcuts|setup) sh "$ROOT/scripts/install-termux-shortcuts.sh" ;;
   *) echo "Unknown command: $COMMAND"; usage; exit 2 ;;
