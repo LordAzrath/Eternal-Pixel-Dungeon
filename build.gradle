@@ -11,17 +11,20 @@ buildscript {
 allprojects {
 
     ext {
-        appName = 'Estranged Pixel Dungeon'
-        appPackageName = 'com.miaomix.estrangedpixeldungeon'
+        appName = 'Eternal Pixel Dungeon'
+        appPackageName = 'com.lordazrath.eternalpixeldungeon'
 
-        appVersionCode = 891 + 115 // Shattered v3.3.6
-        appVersionName = '0.0.9'
+        // VERSION is the single source of truth for the displayed app version.
+        appVersionName = file("$rootDir/VERSION").text.trim()
+
+        // Keep the existing integer code: it participates in Android and save compatibility.
+        appVersionCode = 891 + 115 // 1006; inherited save/version compatibility baseline
 
         appJavaCompatibility = JavaVersion.VERSION_11
 
-        appAndroidCompileSDK = 35   //Android 15
-        appAndroidMinSDK = 21       //Android 5.0
-        appAndroidTargetSDK = 35    //Android 15
+        appAndroidCompileSDK = 35
+        appAndroidMinSDK = 21
+        appAndroidTargetSDK = 35
 
         gdxVersion = '1.14.0'
         gdxControllersVersion = '2.2.4'

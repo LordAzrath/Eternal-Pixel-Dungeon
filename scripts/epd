@@ -1,0 +1,90 @@
+#!/usr/bin/env sh
+set -eu
+
+SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+ROOT=$(CDPATH= cd -- "$SCRIPT_DIR/.." && pwd)
+cd "$ROOT"
+
+VERSION=$(cat "$ROOT/VERSION" 2>/dev/null || printf 'unknown')
+COMMAND=${1:-help}
+if [ "$COMMAND" = "Eternal" ] || [ "$COMMAND" = "eternal" ]; then
+    shift || true
+    COMMAND=${1:-help}
+fi
+shift 2>/dev/null || true
+
+case "$COMMAND" in
+    help|-h|--help)
+        printf '%s\n' "Eternal Pixel Dungeon v$VERSION" "" \
+          "Usage: ./scripts/epd <command>" "" \
+          "  update       Fetch and fast-forward from origin/main" \
+          "  deps         Refresh Gradle dependencies" \
+          "  test         Run core JVM tests" \
+          "  check        Run Gradle verification checks" \
+          "  build        Build Android debug APK (requires Android SDK)" \
+          "  status       Show Git status and current version" \
+          "  doctor       Check development environment" \
+          "  shortcuts    Show installed Termux shortcut commands" \
+          "  sync-upstream Fetch Estranged upstream without merging"
+        ;;
+    update)
+        git fetch origin
+        git merge --ff-only origin/main
+        ;;
+    deps|dependencies)
+        ./gradlew --refresh-dependencies
+        ;;
+    test|tests)
+        ./gradlew :core:test :SPD-classes:test
+        ;;
+    check|verify)
+        ./gradlew check
+        ;;
+    build)
+        if [ -z "${ANDROID_HOME:-}${ANDROID_SDK_ROOT:-}" ] && [ ! -f "$ROOT/local.properties" ]; then
+            echo "Android SDK not configured."
+            echo "Use GitHub Actions to build, or configure ANDROID_HOME / ANDROID_SDK_ROOT."
+            exit 2
+        fi
+        ./gradlew :android:assembleDebug
+        echo "APK output: android/build/outputs/apk/debug/"
+        ;;
+    status)
+        printf 'Eternal Pixel Dungeon v%s\n' "$VERSION"
+        git status --short --branch
+        git remote -v
+        ;;
+    doctor)
+        printf '%s\n' "===== EPD DOCTOR ====="
+        printf 'Project: %s\n' "$ROOT"
+        printf 'Version: %s\n' "$VERSION"
+        if command -v java >/dev/null 2>&1; then java -version 2>&1 | head -n 1; else echo "Java: MISSING"; fi
+        if command -v git >/dev/null 2>&1; then git --version; else echo "Git: MISSING"; fi
+        if [ -n "${ANDROID_HOME:-}${ANDROID_SDK_ROOT:-}" ] || [ -f "$ROOT/local.properties" ]; then
+            echo "Android SDK: configured (path not printed)"
+        else
+            echo "Android SDK: not configured"
+        fi
+        ./gradlew --version | sed -n '1,8p'
+        ;;
+    shortcuts)
+        printf '%s\n' "Available after installing Termux shortcuts:" \
+          "  epd-update   Update from your GitHub repository" \
+          "  epd-deps     Refresh Gradle dependencies" \
+          "  epd-test     Run core tests" \
+          "  epd-check    Run verification checks" \
+          "  epd-build    Build Android debug APK" \
+          "  epd-status   Show repository status" \
+          "  epd-doctor   Check the environment"
+        ;;
+    sync-upstream)
+        git fetch upstream
+        echo "Fetched upstream. No merge was performed."
+        git log --oneline --decorate HEAD..upstream/master
+        ;;
+    *)
+        echo "Unknown command: $COMMAND"
+        echo "Run './scripts/epd help' for commands."
+        exit 2
+        ;;
+esac
