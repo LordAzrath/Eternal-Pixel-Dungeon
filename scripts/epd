@@ -28,7 +28,8 @@ usage() {
     "  branch               Safely rename local master to main" \
     "  upstream             Fetch Estranged upstream; never merge automatically" \
     "  shortcuts            List installed shortcut commands" \
-    "  install-shortcuts    Install or refresh Termux shortcuts"
+    "  install-shortcuts    Install or refresh Termux shortcuts" \\
+    "Standalone aliases: Update, Test, Check, Build, Status, Version, Doctor, Setup"
 }
 sdk_configured() {
   [ -n "${ANDROID_HOME:-}" ] || [ -n "${ANDROID_SDK_ROOT:-}" ] || [ -f "$ROOT/local.properties" ]
@@ -83,7 +84,8 @@ case "$COMMAND" in
     git log --oneline --decorate -10 HEAD..upstream/master
     ;;
   shortcuts)
-    printf '%s\n' "General: epd, eternal, Eternal" "Updates: epd-update, epd-pull, epd-upstream" \
+    printf '%s\n' "General: epd, eternal, Eternal, EPD" \\
+      "Standalone: Update, Pull, Deps, Test, Tests, Check, Verify, Lint, Build, Android, Release, Clean, Status, Log, Version, Doctor, Diagnose, Upstream, Shortcuts, Setup" "Updates: epd-update, epd-pull, epd-upstream" \
       "Builds: epd-build, epd-android, epd-release, epd-clean" "Tests: epd-test, epd-check, epd-verify, epd-lint" \
       "Info: epd-status, epd-log, epd-version, epd-doctor" "Setup: epd-setup, epd-shortcuts"
     ;;
