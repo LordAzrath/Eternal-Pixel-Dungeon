@@ -1,17 +1,34 @@
-# Eternal Pixel Dungeon — initial identity
+# Eternal Pixel Dungeon — brand specification
 
 ## Product identity
 
-- Name: Eternal Pixel Dungeon
+- Display name: **Eternal Pixel Dungeon**
 - Android application ID: `com.lordazrath.eternalpixeldungeon`
-- Display version: `0.0.0.0`
-- Version source: root `VERSION` file
-- Android namespace: retained from the inherited launcher source for compatibility.
+- Current display version: `0.0.0.1`
+- Android version code: `1007`
+- Android namespace: inherited launcher namespace retained for source compatibility.
 
-## Rebrand scope
+## Visual direction
 
-This initial pass updates the application name, Android application ID, project name, repository documentation, and build metadata. The existing launcher artwork and inherited in-game artwork are intentionally left unchanged in this pass; replacing those assets requires a separate original art pass.
+The initial visual identity uses an ancient dungeon arch, a central emerald crystal, subtle antique-gold details, and a deep midnight palette. The Android launcher icon is a native vector/adaptive icon so it remains sharp at different device densities and launcher shapes.
 
-## Attribution
+| Role | Colour |
+| --- | --- |
+| Midnight background | `#0B1420` |
+| Deep stone | `#172B3A` |
+| Stone highlight | `#354E5B` |
+| Emerald accent | `#55D7B2` |
+| Antique gold | `#E5D3A0` |
 
-The project remains based on Estranged Pixel Dungeon, Re-ARranged Pixel Dungeon, and Shattered Pixel Dungeon. Preserve upstream copyright notices and the GPL-3.0 licence when modifying or distributing the project.
+## Rebrand scope in v0.0.0.1
+
+- Android launcher icon replaced with a new native vector/adaptive icon.
+- Android application label and application ID identify Eternal Pixel Dungeon.
+- Main title screen now displays a dedicated two-line Eternal Pixel Dungeon wordmark.
+- About screen identifies the current project and separately credits the Estranged source project and its maintainer.
+- Default English update and save-warning messages use the Eternal Pixel Dungeon name.
+- Desktop and iOS build metadata now use the Eternal app name and package identifier. Their legacy raster app-icon sets remain to be replaced in a later platform-art pass.
+
+## Source attribution
+
+Eternal Pixel Dungeon is based on Estranged Pixel Dungeon, itself derived from Re-ARranged Pixel Dungeon and Shattered Pixel Dungeon. Preserve all upstream copyright notices and the GPL-3.0 licence. The Android source namespace is deliberately retained to avoid breaking the inherited Java launcher class.

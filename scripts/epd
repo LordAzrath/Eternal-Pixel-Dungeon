@@ -1,91 +1,92 @@
 #!/usr/bin/env sh
 set -eu
-
 SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 ROOT=$(CDPATH= cd -- "$SCRIPT_DIR/.." && pwd)
 cd "$ROOT"
-
 VERSION=$(cat "$ROOT/VERSION" 2>/dev/null || printf 'unknown')
 COMMAND=${1:-help}
-if [ "$COMMAND" = "Eternal" ] || [ "$COMMAND" = "eternal" ]; then
-    shift || true
-    COMMAND=${1:-help}
-fi
-shift 2>/dev/null || true
-COMMAND=$(printf '%s' "$COMMAND" | tr '[:upper:]' '[:lower:]')
-
 case "$COMMAND" in
-    help|-h|--help)
-        printf '%s\n' "Eternal Pixel Dungeon v$VERSION" "" \
-          "Usage: ./scripts/epd <command>" "" \
-          "  update       Fetch and fast-forward from origin/main" \
-          "  deps         Refresh Gradle dependencies" \
-          "  test         Run core JVM tests" \
-          "  check        Run Gradle verification checks" \
-          "  build        Build Android debug APK (requires Android SDK)" \
-          "  status       Show Git status and current version" \
-          "  doctor       Check development environment" \
-          "  shortcuts    Show installed Termux shortcut commands" \
-          "  sync-upstream Fetch Estranged upstream without merging"
-        ;;
-    update)
-        git fetch origin
-        git merge --ff-only origin/main
-        ;;
-    deps|dependencies)
-        ./gradlew --refresh-dependencies
-        ;;
-    test|tests)
-        ./gradlew :core:test :SPD-classes:test
-        ;;
-    check|verify)
-        ./gradlew check
-        ;;
-    build)
-        if [ -z "${ANDROID_HOME:-}${ANDROID_SDK_ROOT:-}" ] && [ ! -f "$ROOT/local.properties" ]; then
-            echo "Android SDK not configured."
-            echo "Use GitHub Actions to build, or configure ANDROID_HOME / ANDROID_SDK_ROOT."
-            exit 2
-        fi
-        ./gradlew :android:assembleDebug
-        echo "APK output: android/build/outputs/apk/debug/"
-        ;;
-    status)
-        printf 'Eternal Pixel Dungeon v%s\n' "$VERSION"
-        git status --short --branch
-        git remote -v
-        ;;
-    doctor)
-        printf '%s\n' "===== EPD DOCTOR ====="
-        printf 'Project: %s\n' "$ROOT"
-        printf 'Version: %s\n' "$VERSION"
-        if command -v java >/dev/null 2>&1; then java -version 2>&1 | head -n 1; else echo "Java: MISSING"; fi
-        if command -v git >/dev/null 2>&1; then git --version; else echo "Git: MISSING"; fi
-        if [ -n "${ANDROID_HOME:-}${ANDROID_SDK_ROOT:-}" ] || [ -f "$ROOT/local.properties" ]; then
-            echo "Android SDK: configured (path not printed)"
-        else
-            echo "Android SDK: not configured"
-        fi
-        ./gradlew --version | sed -n '1,8p'
-        ;;
-    shortcuts)
-        printf '%s\n' "Available after installing Termux shortcuts:" \
-          "  epd-update   Update from your GitHub repository" \
-          "  epd-deps     Refresh Gradle dependencies" \
-          "  epd-test     Run core tests" \
-          "  epd-check    Run verification checks" \
-          "  epd-build    Build Android debug APK" \
-          "  epd-status   Show repository status" \
-          "  epd-doctor   Check the environment"
-        ;;
-    sync-upstream)
-        git fetch upstream
-        echo "Fetched upstream. No merge was performed."
-        git log --oneline --decorate HEAD..upstream/master
-        ;;
-    *)
-        echo "Unknown command: $COMMAND"
-        echo "Run './scripts/epd help' for commands."
-        exit 2
-        ;;
+  Eternal|eternal|EPD|epd) shift || true; COMMAND=${1:-help} ;;
+esac
+if [ "$#" -gt 0 ]; then shift; fi
+COMMAND=$(printf '%s' "$COMMAND" | tr '[:upper:]' '[:lower:]')
+usage() {
+  printf '%s\n' "Eternal Pixel Dungeon v$VERSION" "" "Usage: epd <command>  or  Eternal <command>" "" \
+    "  help                 Show this help" \
+    "  version              Show version and app identity" \
+    "  update / pull        Fast-forward from origin/main" \
+    "  deps                 Refresh Gradle dependencies" \
+    "  test                 Run core JVM tests" \
+    "  check / verify       Run Gradle verification checks" \
+    "  lint                 Run Android lint (requires SDK)" \
+    "  build / android      Build Android debug APK (requires SDK)" \
+    "  release              Build Android release APK (requires SDK)" \
+    "  clean                Clean Gradle outputs" \
+    "  status               Show Git status and remotes" \
+    "  log                  Show recent commits" \
+    "  doctor / diagnose    Diagnose the development environment" \
+    "  branch               Safely rename local master to main" \
+    "  upstream             Fetch Estranged upstream; never merge automatically" \
+    "  shortcuts            List installed shortcut commands" \
+    "  install-shortcuts    Install or refresh Termux shortcuts"
+}
+sdk_configured() {
+  [ -n "${ANDROID_HOME:-}" ] || [ -n "${ANDROID_SDK_ROOT:-}" ] || [ -f "$ROOT/local.properties" ]
+}
+require_sdk() {
+  if ! sdk_configured; then
+    echo "Android SDK is not configured."
+    echo "Set ANDROID_HOME / ANDROID_SDK_ROOT or add local.properties."
+    echo "You can still run tests and checks, or use GitHub Actions to build the APK."
+    exit 2
+  fi
+}
+case "$COMMAND" in
+  help|-h|--help) usage ;;
+  version|v)
+    printf 'Eternal Pixel Dungeon v%s\n' "$VERSION"
+    echo "Application ID: com.lordazrath.eternalpixeldungeon"
+    echo "Android version code: 1007"
+    ;;
+  update|pull|updates) git fetch origin; git merge --ff-only origin/main ;;
+  deps|dependencies) ./gradlew --refresh-dependencies ;;
+  test|tests) ./gradlew --no-daemon :core:test :SPD-classes:test ;;
+  check|verify) ./gradlew --no-daemon check ;;
+  lint) require_sdk; ./gradlew --no-daemon :android:lintDebug ;;
+  build|android|assemble) require_sdk; ./gradlew --no-daemon :android:assembleDebug; echo "APK: android/build/outputs/apk/debug/" ;;
+  release|build-release) require_sdk; ./gradlew --no-daemon :android:assembleRelease; echo "APK: android/build/outputs/apk/release/" ;;
+  clean) ./gradlew clean ;;
+  status) printf 'Eternal Pixel Dungeon v%s\n' "$VERSION"; git status --short --branch; git remote -v ;;
+  log|history) git --no-pager log -10 --oneline --decorate ;;
+  doctor|diagnose)
+    echo "===== ETERNAL PIXEL DUNGEON DOCTOR ====="
+    printf 'Project: %s\nVersion: %s (code 1007)\n' "$ROOT" "$VERSION"
+    if command -v java >/dev/null 2>&1; then java -version 2>&1 | head -n 1; else echo "Java: MISSING"; fi
+    if command -v git >/dev/null 2>&1; then git --version; else echo "Git: MISSING"; fi
+    if sdk_configured; then echo "Android SDK: configured"; else echo "Android SDK: not configured"; fi
+    echo "Gradle wrapper:"; ./gradlew --version
+    echo "Git branch:"; git branch --show-current
+    echo "Git remotes:"; git remote -v
+    ;;
+  branch|repair-branch)
+    if [ "$(git branch --show-current)" = "master" ]; then
+      if [ -n "$(git status --porcelain)" ]; then echo "Working tree is not clean. Commit or stash changes first."; exit 2; fi
+      git fetch origin
+      git branch -m main
+      git branch --set-upstream-to=origin/main main
+      echo "Local branch renamed to main and tracking origin/main."
+    else echo "Current branch is already $(git branch --show-current); no change made."; fi
+    ;;
+  upstream|sync-upstream)
+    git fetch upstream
+    echo "Fetched Estranged upstream. No merge was performed."
+    git log --oneline --decorate -10 HEAD..upstream/master
+    ;;
+  shortcuts)
+    printf '%s\n' "General: epd, eternal, Eternal" "Updates: epd-update, epd-pull, epd-upstream" \
+      "Builds: epd-build, epd-android, epd-release, epd-clean" "Tests: epd-test, epd-check, epd-verify, epd-lint" \
+      "Info: epd-status, epd-log, epd-version, epd-doctor" "Setup: epd-setup, epd-shortcuts"
+    ;;
+  install-shortcuts|setup-shortcuts|setup) sh "$ROOT/scripts/install-termux-shortcuts.sh" ;;
+  *) echo "Unknown command: $COMMAND"; usage; exit 2 ;;
 esac

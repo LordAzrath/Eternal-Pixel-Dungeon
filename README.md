@@ -1,65 +1,80 @@
 # Eternal Pixel Dungeon
 
-**Eternal Pixel Dungeon** is an independent, long-term Pixel Dungeon project built on the open-source Estranged Pixel Dungeon codebase. The project aims to grow into a substantial turn-based roguelike with expanded classes, races, enemies, bosses, items, progression, secrets, and story.
+**Eternal Pixel Dungeon** is an Android-first, single-player, turn-based roguelike built on the open-source Estranged Pixel Dungeon codebase. This repository is the beginning of a larger independent game project: new classes, races, enemies, bosses, items, progression systems, secrets, and story will be developed in stages.
 
-> **Development version:** `0.0.0.0` — early foundation stage. Features and design decisions are subject to change.
-
-## Project goals
-
-- Android-first development, with desktop support retained where practical.
-- Preserve the familiar grid-based, turn-based Pixel Dungeon foundation while developing a distinct game.
-- Build new content in deliberate, testable stages.
-- Keep the original Estranged Pixel Dungeon project and installation separate from Eternal Pixel Dungeon.
-
-## Getting started
-
-The repository includes a Gradle wrapper and a small Termux command helper.
-
-| Command | Purpose |
-| --- | --- |
-| `./scripts/epd help` | Show available commands |
-| `./scripts/epd update` | Fast-forward from your GitHub `origin/main` |
-| `./scripts/epd deps` | Refresh Gradle dependencies |
-| `./scripts/epd test` | Run core JVM tests |
-| `./scripts/epd check` | Run Gradle verification checks |
-| `./scripts/epd build` | Build the Android debug APK when an Android SDK is configured |
-| `./scripts/epd status` | Show Git and project status |
-| `./scripts/epd doctor` | Check Java, Gradle, Git remotes, and Android SDK |
-| `./scripts/epd shortcuts` | Explain optional Termux command shortcuts |
-
-To install short Termux commands such as `epd-update`, `epd-test`, and `epd-build`, run:
-
-```sh
-sh scripts/install-termux-shortcuts.sh
-```
-
-The installer creates small command wrappers in Termux's executable directory. It does not change game files.
-
-## Building
-
-The Android build requires JDK 17 and Android SDK platform/build tools for API 35. On-device Termux builds may need additional SDK setup. GitHub Actions is configured to build the debug APK on GitHub-hosted runners and publish it as a workflow artifact.
+> **Current development version: 0.0.0.1** — foundational rebrand and development-tooling release. The game is still an early work in progress.
 
 ## Project identity
 
-- Display name: **Eternal Pixel Dungeon**
-- Android application ID: `com.lordazrath.eternalpixeldungeon`
-- Android namespace: retained from the upstream launcher package to avoid breaking class resolution.
-- Version name: read from the root `VERSION` file.
-- Version code: retained at 1006 for compatibility; it is not the human-readable version.
+| Setting | Value |
+| --- | --- |
+| Display name | Eternal Pixel Dungeon |
+| Android application ID | `com.lordazrath.eternalpixeldungeon` |
+| Android source namespace | `com.shatteredpixel.shatteredpixeldungeon.android` (retained for compatibility) |
+| Version name | Root `VERSION` file |
+| Android version code | `1007` |
+| Primary platform | Android |
 
-## Origins, attribution, and licence
+The Android application ID is separate from the Java namespace. Keeping the inherited namespace avoids breaking the existing launcher class and manifest-relative activity names. The new application ID allows Eternal Pixel Dungeon to be installed alongside the original Estranged Pixel Dungeon app.
+
+## Termux command shortcuts
+
+Install the command wrappers once:
+
+```sh
+cd ~/Eternal-Pixel-Dungeon
+sh scripts/install-termux-shortcuts.sh
+```
+
+Then use either the short command form or the named project command:
+
+| Command | Purpose |
+| --- | --- |
+| `epd` / `Eternal` | Show help |
+| `epd-update` / `epd-pull` | Fast-forward from GitHub `origin/main` |
+| `epd-version` | Show app version and identifiers |
+| `epd-deps` | Refresh Gradle dependencies |
+| `epd-test` | Run core JVM tests |
+| `epd-check` / `epd-verify` | Run Gradle checks |
+| `epd-lint` | Run Android lint (requires Android SDK) |
+| `epd-build` / `epd-android` | Build Android debug APK (requires Android SDK) |
+| `epd-release` | Build Android release APK (requires Android SDK) |
+| `epd-clean` | Clean Gradle outputs |
+| `epd-status` | Show Git status and remotes |
+| `epd-log` | Show recent commits |
+| `epd-doctor` | Diagnose Java, Gradle, Git, SDK, and branch setup |
+| `epd-branch` | Safely rename local `master` to `main` when clean |
+| `epd-upstream` | Fetch Estranged upstream without merging |
+| `epd-shortcuts` | List shortcuts |
+| `epd-setup` | Reinstall shortcut wrappers |
+
+The general command accepts forms such as `epd Update`, `epd Test`, `Eternal Update`, and `Eternal Test`.
+
+## Build requirements
+
+- JDK 17
+- Gradle wrapper (Gradle 8.13)
+- Android SDK Platform 35 and Android build tools 35.0.0 for local Android builds
+
+On-device Termux builds need an Android SDK configured through `ANDROID_HOME`, `ANDROID_SDK_ROOT`, or `local.properties`. If the SDK is not installed on the phone, GitHub Actions can build the APK on a hosted runner and publish it as an artifact.
+
+## Project direction
+
+The game remains Android-first. The existing grid-based, turn-based Pixel Dungeon foundation is being retained while new content is developed in deliberate, testable stages. Unfinalized game design decisions remain provisional.
+
+## Upstream attribution and licence
 
 Eternal Pixel Dungeon is derived from **Estranged Pixel Dungeon**, which continues **Re-ARranged Pixel Dungeon**, itself based on **Shattered Pixel Dungeon**.
 
 - Estranged Pixel Dungeon: https://github.com/ijulee/estranged-pixel-dungeon
-- Re-ARranged Pixel Dungeon: https://github.com/Hoto-Mocha/Re-ARranged-Pixel-Dungeon/
+- Re-ARranged Pixel Dungeon: https://github.com/Hoto-Mocha/Re-ARranged-Pixel-Dungeon
 - Shattered Pixel Dungeon: https://github.com/00-Evan/shattered-pixel-dungeon
 
-This repository retains the upstream GPL-3.0 licence and notices. See [LICENSE.txt](LICENSE.txt). Modifications and distribution must continue to comply with the applicable GPL terms and preserve required attribution.
+The upstream GPL-3.0 licence and copyright notices are retained. See [LICENSE.txt](LICENSE.txt). Any distribution of modified binaries or source must comply with the applicable GPL terms and preserve required notices.
 
-## Repository remotes
+## Git remotes
 
 - `origin`: this Eternal Pixel Dungeon repository.
 - `upstream`: the original Estranged Pixel Dungeon repository.
 
-Fetch upstream changes deliberately; do not merge them automatically into the game.
+Upstream changes are fetched for review and are never merged automatically.
