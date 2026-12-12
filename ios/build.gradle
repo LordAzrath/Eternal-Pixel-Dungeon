@@ -23,9 +23,9 @@ task updateRoboVMProps(){
     props.setProperty ('appVersionCode', appVersionCode.toString())
     props.setProperty ('appVersionName', appVersionName)
     //parse out just #.#.# from version name, this is an apple requirement
-    props.setProperty ('appShortVersionName', (appVersionName =~ /\d+\.\d+\.\d+/)[0])
+    props.setProperty ('appShortVersionName', appVersionName.tokenize('.').take(3).join('.'))
 
-    props.setProperty ('appMainclass', appPackageName + ".ios.IOSLauncher")
+    props.setProperty ('appMainclass', "com.arrangedpixel.arrangedpixeldungon.ios.IOSLauncher")
     props.setProperty ('appExecutable', "IOSLauncher")
 
     file("robovm.properties").withWriter { props.store(it, "Dynamically generated, do not commit to version control!") }
