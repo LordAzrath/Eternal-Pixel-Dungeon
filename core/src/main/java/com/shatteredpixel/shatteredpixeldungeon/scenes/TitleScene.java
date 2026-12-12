@@ -28,8 +28,6 @@ import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.GamesInProgress;
 import com.shatteredpixel.shatteredpixeldungeon.SPDSettings;
 import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
-import com.shatteredpixel.shatteredpixeldungeon.effects.BannerSprites;
-import com.shatteredpixel.shatteredpixeldungeon.effects.Fireball;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Languages;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.services.news.News;
@@ -45,7 +43,6 @@ import com.shatteredpixel.shatteredpixeldungeon.ui.Window;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndOptions;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndSettings;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndVictoryCongrats;
-import com.watabou.glwrap.Blending;
 import com.watabou.input.PointerEvent;
 import com.watabou.noosa.BitmapText;
 import com.watabou.noosa.Camera;
@@ -63,10 +60,8 @@ import java.util.Date;
 
 public class TitleScene extends PixelScene {
 
-	private Image title;
-	private Fireball leftFB;
-	private Fireball rightFB;
-	private Image signs;
+	private BitmapText title;
+	private BitmapText subtitle;
 
 	private StyledButton btnPlay;
 	//private StyledButton btnSupport;
@@ -104,43 +99,26 @@ public class TitleScene extends PixelScene {
 		w -= insets.left + insets.right;
 		h -= insets.top + insets.bottom;
 
-		title = BannerSprites.get( landscape() ? BannerSprites.Type.TITLE_LAND : BannerSprites.Type.TITLE_PORT);
-		add( title );
+		title = new BitmapText("ETERNAL", pixelFont);
+		title.measure();
+		title.hardlight(0xE5D3A0);
+		add(title);
 
-		float topRegion = Math.max(title.height - 6, h*0.45f);
+		subtitle = new BitmapText("PIXEL DUNGEON", pixelFont);
+		subtitle.measure();
+		subtitle.hardlight(0x55D7B2);
+		add(subtitle);
+
+		float titleBlockHeight = title.height() + subtitle.height() + 4;
+		float topRegion = Math.max(titleBlockHeight + 12, h * 0.45f);
 
 		title.x = insets.left + (w - title.width()) / 2f;
-		title.y = insets.top + 2 + (topRegion - title.height()) / 2f;
+		title.y = insets.top + 2 + (topRegion - titleBlockHeight) / 2f;
+		subtitle.x = insets.left + (w - subtitle.width()) / 2f;
+		subtitle.y = title.y + title.height() + 4;
 
 		align(title);
-
-		if (landscape()){
-			leftFB = placeTorch(title.x + 30, title.y + 35);
-			rightFB = placeTorch(title.x + title.width - 30, title.y + 35);
-		} else {
-			leftFB = placeTorch(title.x + 16, title.y + 70);
-			rightFB = placeTorch(title.x + title.width - 16, title.y + 70);
-		}
-
-		signs = new Image(BannerSprites.get( landscape() ? BannerSprites.Type.TITLE_GLOW_LAND : BannerSprites.Type.TITLE_GLOW_PORT)){
-			private float time = 0;
-			@Override
-			public void update() {
-				super.update();
-				am = Math.max(0f, (float)Math.sin( time += Game.elapsed ));
-				am = Math.min(am, title.am);
-				if (time >= 1.5f*Math.PI) time = 0;
-			}
-			@Override
-			public void draw() {
-				Blending.setLightMode();
-				super.draw();
-				Blending.setNormalMode();
-			}
-		};
-		signs.x = title.x + (title.width() - signs.width())/2f;
-		signs.y = title.y;
-		add( signs );
+		align(subtitle);
 
 		final Chrome.Type GREY_TR = Chrome.Type.GREY_BUTTON_TR;
 		
@@ -210,7 +188,7 @@ public class TitleScene extends PixelScene {
 				ShatteredPixelDungeon.switchScene( AboutScene.class );
 			}
 		};
-		btnAbout.icon(Icons.get(Icons.ESTRANGED));
+		btnAbout.icon(Icons.get(Icons.INFO));
 		add(btnAbout);
 		
 		final int BTN_HEIGHT = 20;
@@ -310,9 +288,7 @@ public class TitleScene extends PixelScene {
 		float alpha = GameMath.gate(0f, uiAlpha, 1f);
 
 		title.am = alpha;
-		leftFB.am = alpha;
-		rightFB.am = alpha;
-		//signs.am = alpha; handles this itself
+		subtitle.am = alpha;
 
 		btnPlay.enable(alpha != 0);
 		//btnSupport.enable(alpha != 0);
@@ -341,15 +317,6 @@ public class TitleScene extends PixelScene {
 
 	}
 
-	private Fireball placeTorch(float x, float y ) {
-		Fireball fb = new Fireball();
-		fb.x = x - fb.width()/2f;
-		fb.y = y - fb.height();
-
-		align(fb);
-		add( fb );
-		return fb;
-	}
 
 	private static class NewsButton extends StyledButton {
 
