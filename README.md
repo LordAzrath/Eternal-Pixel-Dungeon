@@ -42,7 +42,7 @@ The Android build requires JDK 17 and Android SDK platform/build tools for API 3
 ## Project identity
 
 - Display name: **Eternal Pixel Dungeon**
-- Android application ID: `com.lordazrath.eternalp ixeldungeon` (remove the visual space: `com.lordazrath.eternalpixeldungeon`)
+- Android application ID: `com.lordazrath.eternalpixeldungeon`
 - Android namespace: retained from the upstream launcher package to avoid breaking class resolution.
 - Version name: read from the root `VERSION` file.
 - Version code: retained at 1006 for compatibility; it is not the human-readable version.
