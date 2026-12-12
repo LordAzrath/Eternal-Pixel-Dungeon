@@ -48,7 +48,7 @@ Then use either the short command form or the named project command:
 | `epd-shortcuts` | List shortcuts |
 | `epd-setup` | Reinstall shortcut wrappers |
 
-The general command accepts forms such as `epd Update`, `epd Test`, `Eternal Update`, and `Eternal Test`.
+The general command accepts forms such as `epd Update`, `epd Test`, `Eternal Update`, and `Eternal Test`. Standalone aliases are also installed, including `Update`, `Test`, `Check`, `Build`, `Status`, `Version`, `Doctor`, and `Setup`.
 
 ## Build requirements
 
