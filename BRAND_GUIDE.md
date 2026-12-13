@@ -4,6 +4,8 @@
 **Brand status:** New identity baseline  
 **Product name:** Eternal Pixel Dungeon  
 **Short form:** EPD  
+**Android application ID:** `com.lordazrath.eternalpixeldungeon`  
+**Android version code:** `1009`  
 **Brand concept:** The Obsidian Reliquary
 
 ## Identity
