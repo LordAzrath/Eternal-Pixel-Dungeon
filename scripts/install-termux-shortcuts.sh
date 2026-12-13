@@ -120,6 +120,7 @@ EternalAPK() { eternal_command apk "$@"; }
 EternalAPKBackup() { eternal_command apk-backup "$@"; }
 EternalStatus() { eternal_command status "$@"; }
 EternalDiagnose() { eternal_command diagnose "$@"; }
+EternalDoctor() { eternal_command diagnose "$@"; }
 EternalLogs() { eternal_command logs "$@"; }
 EternalShortcuts() { eternal_command shortcuts "$@"; }
 # <<< ETERNAL PREFIX <<<
