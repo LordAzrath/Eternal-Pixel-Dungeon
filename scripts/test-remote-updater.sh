@@ -9,14 +9,19 @@ MOCK="$TEST_HOME/mock-bin"
 mkdir -p "$ROOT/scripts" "$ROOT/android/build/outputs/apk/debug" "$MOCK"
 cp "$SOURCE_ROOT/scripts/update-epd-app.sh" "$ROOT/scripts/"
 cp "$SOURCE_ROOT/scripts/epd-apk" "$ROOT/scripts/"
-printf '0.0.0.4\n' > "$ROOT/VERSION"
+TEST_VERSION="$(tr -d '[:space:]' < "$SOURCE_ROOT/VERSION")"
+TEST_VERSION_CODE="$(sed -n 's/.*appVersionCode = \\([0-9]*\\).*/\\1/p' "$SOURCE_ROOT/build.gradle")"
+export MOCK_VERSION="$TEST_VERSION"
+export MOCK_VERSION_CODE="$TEST_VERSION_CODE"
+export MOCK_VERSION_B64="$(printf '%s\n' "$TEST_VERSION" | base64 | tr -d '\n')"
+printf '%s\n' "$TEST_VERSION" > "$ROOT/VERSION"
 printf 'old locally signed APK\n' > "$ROOT/android/build/outputs/apk/debug/android-debug.apk"
 
 cat > "$MOCK/gh" <<'EOF'
 #!/usr/bin/env sh
 case "$1:$2" in
   auth:status) exit 0 ;;
-  api:repos/LordAzrath/Eternal-Pixel-Dungeon/contents/VERSION) printf 'MC4wLjAuNAo=' ;;
+  api:repos/LordAzrath/Eternal-Pixel-Dungeon/contents/VERSION) printf '%s' "$MOCK_VERSION_B64" ;;
   run:list) printf '123\tcompleted\tsuccess\n' ;;
   run:download)
     while [ "$#" -gt 0 ]; do
@@ -31,7 +36,7 @@ EOF
 cat > "$MOCK/aapt2" <<'EOF'
 #!/usr/bin/env sh
 cat <<'BADGING'
-package: name='com.lordazrath.eternalpixeldungeon' versionCode='1008' versionName='0.0.0.4'
+package: name='com.lordazrath.eternalpixeldungeon' versionCode='$MOCK_VERSION_CODE' versionName='$MOCK_VERSION'
 launchable-activity: name='com.shatteredpixel.shatteredpixeldungeon.android.AndroidLauncher'
 BADGING
 EOF
