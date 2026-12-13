@@ -4,6 +4,7 @@ SOURCE_ROOT="$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd -P)"
 TEST_HOME="$(mktemp -d)"
 trap 'rm -rf "$TEST_HOME"' EXIT
 mkdir -p "$TEST_HOME/Eternal-Pixel-Dungeon/scripts" "$TEST_HOME/.shortcuts" "$TEST_HOME/prefix/bin"
+: > "$TEST_HOME/Eternal-Pixel-Dungeon/VERSION"
 cat > "$TEST_HOME/Eternal-Pixel-Dungeon/scripts/epd" <<'EOF'
 #!/usr/bin/env sh
 printf 'PWD=%s\n' "$(pwd -P)"
@@ -14,6 +15,7 @@ EOF
 : > "$TEST_HOME/Eternal-Pixel-Dungeon/scripts/epd-apk"
 : > "$TEST_HOME/Eternal-Pixel-Dungeon/scripts/update-epd-app.sh"
 : > "$TEST_HOME/Eternal-Pixel-Dungeon/scripts/setup-epd-signing.sh"
+cp "$SOURCE_ROOT/scripts/project-shortcut-dispatch.sh" "$TEST_HOME/Eternal-Pixel-Dungeon/scripts/project-shortcut-dispatch.sh"
 chmod +x "$TEST_HOME/Eternal-Pixel-Dungeon/scripts/epd"
 cat > "$TEST_HOME/.bashrc" <<'EOF'
 # preserve-me
@@ -69,12 +71,16 @@ grep -Fq 'ARGS: <update>' <<< "$out"
 grep -Fq "CALLER=$TEST_HOME/Eternal-Pixel-Dungeon" <<< "$out"
 out="$(cd "$TEST_HOME" && HOME="$TEST_HOME" bash --noprofile --norc -c 'source "$HOME/.bashrc"; Eternal; echo CALLER="$PWD"')"
 grep -Fq "CALLER=$TEST_HOME/Eternal-Pixel-Dungeon" <<< "$out"
-wrapper_out="$(cd "$TEST_HOME" && HOME="$TEST_HOME" "$TEST_HOME/prefix/bin/Update")"
+wrapper_out="$(cd "$TEST_HOME/Eternal-Pixel-Dungeon" && HOME="$TEST_HOME" "$TEST_HOME/prefix/bin/Update")"
 grep -Fq "PWD=$TEST_HOME/Eternal-Pixel-Dungeon" <<< "$wrapper_out"
 grep -Fq 'ARGS: <update>' <<< "$wrapper_out"
-wrapper_out="$(cd "$TEST_HOME" && HOME="$TEST_HOME" "$TEST_HOME/prefix/bin/UpdateApp")"
+wrapper_out="$(cd "$TEST_HOME/Eternal-Pixel-Dungeon" && HOME="$TEST_HOME" "$TEST_HOME/prefix/bin/UpdateApp")"
 grep -Fq 'ARGS: <update-app>' <<< "$wrapper_out"
-wrapper_out="$(cd "$TEST_HOME" && HOME="$TEST_HOME" "$TEST_HOME/prefix/bin/SetupSigning")"
+wrapper_out="$(cd "$TEST_HOME/Eternal-Pixel-Dungeon" && HOME="$TEST_HOME" "$TEST_HOME/prefix/bin/SetupSigning")"
+grep -Fq 'ARGS: <signing-setup>' <<< "$wrapper_out"
+wrapper_out="$(cd "$TEST_HOME/Eternal-Pixel-Dungeon" && HOME="$TEST_HOME" "$TEST_HOME/prefix/bin/SigningSetup")"
+grep -Fq 'ARGS: <signing-setup>' <<< "$wrapper_out"
+wrapper_out="$(cd "$TEST_HOME/Eternal-Pixel-Dungeon" && HOME="$TEST_HOME" "$TEST_HOME/prefix/bin/Signing" Setup)"
 grep -Fq 'ARGS: <signing-setup>' <<< "$wrapper_out"
 
 bash "$SOURCE_ROOT/scripts/test-apk-management.sh"

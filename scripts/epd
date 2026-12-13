@@ -66,7 +66,7 @@ case "$COMMAND" in
   version|v)
     printf 'Eternal Pixel Dungeon v%s\n' "$VERSION"
     echo "Application ID: com.lordazrath.eternalpixeldungeon"
-    echo "Android version code: 1008"
+    echo "Android version code: 1009"
     echo "Minimum Android API: 24"
     ;;
   update|pull|updates) git fetch origin; git merge --ff-only origin/main ;;
@@ -99,7 +99,7 @@ case "$COMMAND" in
   logs|log|history) git --no-pager log -10 --oneline --decorate ;;
   diagnose|doctor)
     echo "===== ETERNAL PIXEL DUNGEON DIAGNOSE ====="
-    printf 'Project: %s\nVersion: %s (code 1008)\n' "$ROOT" "$VERSION"
+    printf 'Project: %s\nVersion: %s (code 1009)\n' "$ROOT" "$VERSION"
     if command -v java >/dev/null 2>&1; then java -version 2>&1 | head -n 1; else echo "Java: MISSING"; fi
     if command -v git >/dev/null 2>&1; then git --version; else echo "Git: MISSING"; fi
     if command -v gh >/dev/null 2>&1; then gh --version | head -n 1; else echo "GitHub CLI: unavailable"; fi
