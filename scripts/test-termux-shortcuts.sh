@@ -4,6 +4,7 @@ SOURCE_ROOT="$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd -P)"
 TEST_HOME="$(mktemp -d)"
 trap 'rm -rf "$TEST_HOME"' EXIT
 mkdir -p "$TEST_HOME/Eternal-Pixel-Dungeon/scripts" "$TEST_HOME/.shortcuts" "$TEST_HOME/prefix/bin"
+: > "$TEST_HOME/Eternal-Pixel-Dungeon/VERSION"
 cat > "$TEST_HOME/Eternal-Pixel-Dungeon/scripts/epd" <<'EOF'
 #!/usr/bin/env sh
 printf 'PWD=%s\n' "$(pwd -P)"
