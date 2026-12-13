@@ -12,6 +12,8 @@ for arg in "$@"; do printf ' <%s>' "$arg"; done
 printf '\n'
 EOF
 : > "$TEST_HOME/Eternal-Pixel-Dungeon/scripts/epd-apk"
+: > "$TEST_HOME/Eternal-Pixel-Dungeon/scripts/update-epd-app.sh"
+: > "$TEST_HOME/Eternal-Pixel-Dungeon/scripts/setup-epd-signing.sh"
 chmod +x "$TEST_HOME/Eternal-Pixel-Dungeon/scripts/epd"
 cat > "$TEST_HOME/.bashrc" <<'EOF'
 # preserve-me
@@ -39,7 +41,7 @@ done
 [ "$(grep -Fc '# <<< ETERNAL PREFIX <<<' "$TEST_HOME/.bashrc")" -eq 1 ]
 bash -n "$TEST_HOME/.bashrc"
 
-for label in Help Backup Update "Update App" Run Check Build Install "Build Install" APK "APK Backup" Test Deps Lint Release Clean Status Logs Version Diagnose Upstream Shortcuts Branch; do
+for label in Help Backup Update "Update App" Run Check Build Install "Build Install" "Signing Setup" APK "APK Backup" Test Deps Lint Release Clean Status Logs Version Diagnose Upstream Shortcuts Branch; do
   widget="$TEST_HOME/.shortcuts/Eternal $label"
   [ -x "$widget" ] || { echo "Missing widget: $label" >&2; exit 1; }
   grep -Fq 'exec bash -l' "$widget"
@@ -52,7 +54,7 @@ done
 for pair in \
   Help:help Backup:backup Update:update "Update App:update-app" Run:run \
   Check:check Build:build Install:install "Build Install:build-install" \
-  APK:apk "APK Backup:apk-backup" Test:test Deps:deps Lint:lint \
+  "Signing Setup:signing-setup" APK:apk "APK Backup:apk-backup" Test:test Deps:deps Lint:lint \
   Release:release Clean:clean Status:status Logs:logs Version:version \
   Diagnose:diagnose Upstream:upstream Shortcuts:shortcuts Branch:branch; do
   label="${pair%%:*}"; command="${pair#*:}"
@@ -72,6 +74,8 @@ grep -Fq "PWD=$TEST_HOME/Eternal-Pixel-Dungeon" <<< "$wrapper_out"
 grep -Fq 'ARGS: <update>' <<< "$wrapper_out"
 wrapper_out="$(cd "$TEST_HOME" && HOME="$TEST_HOME" "$TEST_HOME/prefix/bin/UpdateApp")"
 grep -Fq 'ARGS: <update-app>' <<< "$wrapper_out"
+wrapper_out="$(cd "$TEST_HOME" && HOME="$TEST_HOME" "$TEST_HOME/prefix/bin/SetupSigning")"
+grep -Fq 'ARGS: <signing-setup>' <<< "$wrapper_out"
 
 bash "$SOURCE_ROOT/scripts/test-apk-management.sh"
 echo "Eternal Pixel Dungeon Termux shortcut integration tests passed."

@@ -13,28 +13,29 @@ COMMAND=${1:-help}
 if [ "$#" -gt 0 ]; then shift; fi
 COMMAND=$(printf '%s' "$COMMAND" | tr '[:upper:]' '[:lower:]')
 
-# Accept the same natural multiword action forms used by Aster.
 NEXT=$(printf '%s' "${1:-}" | tr '[:upper:]' '[:lower:]')
 case "$COMMAND:$NEXT" in
   build:install) COMMAND=build-install; shift ;;
   update:app) COMMAND=update-app; shift ;;
   apk:backup) COMMAND=backup; shift ;;
   apk:inspect) COMMAND=apk; shift ;;
+  signing:setup) COMMAND=signing-setup; shift ;;
 esac
 
 usage() {
   printf '%s\n' "Eternal Pixel Dungeon v$VERSION" "" "Usage: <command>" "" \
     "  help                 Show this help" \
     "  version              Show version and app identity" \
-    "  update / pull        Fast-forward from origin/main" \
+    "  update / pull        Fast-forward source from origin/main" \
+    "  update app           Download latest successful GitHub APK, validate, back up and install" \
+    "  build                Optional local Gradle debug build (requires SDK)" \
+    "  build install        Local Gradle build, backup and installer handoff" \
+    "  signing-setup        One-time upload of this phone's debug signing key to GitHub Actions" \
     "  deps                 Refresh Gradle dependencies" \
     "  test                 Run core JVM tests" \
     "  check / verify       Run Gradle verification checks" \
     "  lint                 Run Android lint (requires SDK)" \
-    "  build / android      Build Android debug APK (requires SDK)" \
-    "  install              Validate and open the debug APK installer" \
-    "  build install        Build, back up the previous APK, then install" \
-    "  update app           Alias for build install" \
+    "  install              Validate and open the current debug APK installer" \
     "  run                  Launch the installed Android game" \
     "  apk                  Inspect the debug APK and its SHA-256" \
     "  backup               Back up the current debug APK" \
@@ -56,7 +57,7 @@ require_sdk() {
   if ! sdk_configured; then
     echo "Android SDK is not configured."
     echo "Set ANDROID_HOME / ANDROID_SDK_ROOT or add local.properties."
-    echo "You can still run tests and checks, or use GitHub Actions to build the APK."
+    echo "Use Update App for the GitHub-hosted build instead of compiling on this phone."
     exit 2
   fi
 }
@@ -66,15 +67,18 @@ case "$COMMAND" in
     printf 'Eternal Pixel Dungeon v%s\n' "$VERSION"
     echo "Application ID: com.lordazrath.eternalpixeldungeon"
     echo "Android version code: 1008"
+    echo "Minimum Android API: 24"
     ;;
   update|pull|updates) git fetch origin; git merge --ff-only origin/main ;;
+  update-app) exec bash "$SCRIPT_DIR/update-epd-app.sh" ;;
+  signing-setup) exec bash "$SCRIPT_DIR/setup-epd-signing.sh" ;;
   deps|dependencies) ./gradlew --refresh-dependencies ;;
   test|tests) ./gradlew --no-daemon :core:test :SPD-classes:test ;;
   check|verify) ./gradlew --no-daemon check ;;
   lint) require_sdk; ./gradlew --no-daemon :android:lintDebug ;;
   build|android|assemble) require_sdk; ./gradlew --no-daemon :android:assembleDebug; echo "APK: android/build/outputs/apk/debug/android-debug.apk" ;;
   install|install-apk) bash "$SCRIPT_DIR/epd-apk" install "$@" ;;
-  build-install|update-app) require_sdk; bash "$SCRIPT_DIR/epd-apk" build-install "$@" ;;
+  build-install) require_sdk; bash "$SCRIPT_DIR/epd-apk" build-install "$@" ;;
   run|launch) bash "$SCRIPT_DIR/epd-apk" run "$@" ;;
   apk|inspect) bash "$SCRIPT_DIR/epd-apk" apk "$@" ;;
   backup|apk-backup|backup-apk) bash "$SCRIPT_DIR/epd-apk" backup "$@" ;;
@@ -98,8 +102,9 @@ case "$COMMAND" in
     printf 'Project: %s\nVersion: %s (code 1008)\n' "$ROOT" "$VERSION"
     if command -v java >/dev/null 2>&1; then java -version 2>&1 | head -n 1; else echo "Java: MISSING"; fi
     if command -v git >/dev/null 2>&1; then git --version; else echo "Git: MISSING"; fi
+    if command -v gh >/dev/null 2>&1; then gh --version | head -n 1; else echo "GitHub CLI: unavailable"; fi
     if sdk_configured; then echo "Android SDK: configured"; else echo "Android SDK: not configured"; fi
-    for tool in aapt2 unzip sha256sum termux-open am; do
+    for tool in aapt2 unzip sha256sum termux-open am keytool; do
       if command -v "$tool" >/dev/null 2>&1; then printf '%s: %s\n' "$tool" "$(command -v "$tool")"; else printf '%s: unavailable\n' "$tool"; fi
     done
     echo "Gradle wrapper:"; ./gradlew --version
@@ -121,7 +126,7 @@ case "$COMMAND" in
     git log --oneline --decorate -10 HEAD..upstream/master
     ;;
   shortcuts)
-    printf '%s\n' "Help, Backup, Update, Update App, Run, Check, Build, Install, Build Install, APK, Status, Diagnose, Test, Deps, Lint, Release, Clean, Logs, Version, Upstream, Shortcuts, Setup, Branch"
+    printf '%s\n' "Help, Backup, Update, Update App, Run, Check, Build, Install, Build Install, Signing Setup, APK, APK Backup, Test, Deps, Lint, Release, Clean, Status, Logs, Version, Diagnose, Upstream, Shortcuts, Setup, Branch"
     ;;
   install-shortcuts|setup-shortcuts|setup) bash "$ROOT/scripts/install-termux-shortcuts.sh" ;;
   *) echo "Unknown command: $COMMAND"; usage; exit 2 ;;

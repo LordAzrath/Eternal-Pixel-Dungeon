@@ -16,7 +16,7 @@ EOF
 cat > "$MOCK/aapt2" <<'EOF'
 #!/usr/bin/env sh
 cat <<'BADGING'
-package: name='com.lordazrath.eternalpixeldungeon' versionCode='1008' versionName='0.0.0.3'
+package: name='com.lordazrath.eternalpixeldungeon' versionCode='1008' versionName='0.0.0.4'
 launchable-activity: name='com.shatteredpixel.shatteredpixeldungeon.android.AndroidLauncher'
 BADGING
 EOF
@@ -40,7 +40,7 @@ export PATH="$MOCK:$PATH"
 
 output="$(bash "$ROOT/scripts/epd-apk" apk)"
 grep -Fq "Package: com.lordazrath.eternalpixeldungeon" <<< "$output"
-grep -Fq "Version: 0.0.0.3" <<< "$output"
+grep -Fq "Version: 0.0.0.4" <<< "$output"
 grep -Fq "SHA-256:" <<< "$output"
 
 bash "$ROOT/scripts/epd-apk" install
