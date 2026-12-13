@@ -16,6 +16,7 @@ cat > "$MOCK/gh" <<'EOF'
 #!/usr/bin/env sh
 case "$1:$2" in
   auth:status) exit 0 ;;
+  api:repos/LordAzrath/Eternal-Pixel-Dungeon/contents/VERSION) printf 'MC4wLjAuNAo=' ;;
   run:list) printf '123\tcompleted\tsuccess\n' ;;
   run:download)
     while [ "$#" -gt 0 ]; do
