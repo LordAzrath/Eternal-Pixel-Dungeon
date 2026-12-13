@@ -2,7 +2,7 @@
 
 **Eternal Pixel Dungeon** is an Android-first, single-player, turn-based roguelike built on the open-source Estranged Pixel Dungeon codebase. This repository is the beginning of a larger independent game project: new classes, races, enemies, bosses, items, progression systems, secrets, and story will be developed in stages.
 
-> **Current development version: 0.0.0.1** — foundational rebrand and development-tooling release. The game is still an early work in progress.
+> **Current development version: 0.0.0.2** — directory-scoped Termux commands and shortcut cleanup. The game is still an early work in progress.
 
 ## Project identity
 
@@ -12,43 +12,44 @@
 | Android application ID | `com.lordazrath.eternalpixeldungeon` |
 | Android source namespace | `com.shatteredpixel.shatteredpixeldungeon.android` (retained for compatibility) |
 | Version name | Root `VERSION` file |
-| Android version code | `1007` |
+| Android version code | `1008` |
 | Primary platform | Android |
 
 The Android application ID is separate from the Java namespace. Keeping the inherited namespace avoids breaking the existing launcher class and manifest-relative activity names. The new application ID allows Eternal Pixel Dungeon to be installed alongside the original Estranged Pixel Dungeon app.
 
 ## Termux command shortcuts
 
-Install the command wrappers once:
+Install or refresh the commands from inside the project:
 
 ```sh
 cd ~/Eternal-Pixel-Dungeon
 sh scripts/install-termux-shortcuts.sh
+. ~/.bashrc
 ```
 
-Then use either the short command form or the named project command:
+Commands are directory-scoped. They run only while the current directory is exactly `~/Eternal-Pixel-Dungeon`; the same command names dispatch to Aster only while inside `~/Aster`. Running them elsewhere is refused. Commands do not silently change directories.
 
 | Command | Purpose |
 | --- | --- |
-| `epd` / `Eternal` | Show help |
-| `epd-update` / `epd-pull` | Fast-forward from GitHub `origin/main` |
-| `epd-version` | Show app version and identifiers |
-| `epd-deps` | Refresh Gradle dependencies |
-| `epd-test` | Run core JVM tests |
-| `epd-check` / `epd-verify` | Run Gradle checks |
-| `epd-lint` | Run Android lint (requires Android SDK) |
-| `epd-build` / `epd-android` | Build Android debug APK (requires Android SDK) |
-| `epd-release` | Build Android release APK (requires Android SDK) |
-| `epd-clean` | Clean Gradle outputs |
-| `epd-status` | Show Git status and remotes |
-| `epd-log` | Show recent commits |
-| `epd-doctor` | Diagnose Java, Gradle, Git, SDK, and branch setup |
-| `epd-branch` | Safely rename local `master` to `main` when clean |
-| `epd-upstream` | Fetch Estranged upstream without merging |
-| `epd-shortcuts` | List shortcuts |
-| `epd-setup` | Reinstall shortcut wrappers |
+| `Help` | Show command help |
+| `Update` / `Pull` | Fast-forward from GitHub `origin/main` |
+| `Version` | Show app version and identifiers |
+| `Deps` | Refresh Gradle dependencies |
+| `Test` | Run core JVM tests |
+| `Check` / `Verify` | Run Gradle checks |
+| `Lint` | Run Android lint (requires SDK) |
+| `Build` / `Android` | Build Android debug APK (requires SDK) |
+| `Release` | Build Android release APK (requires SDK) |
+| `Clean` | Clean Gradle outputs |
+| `Status` | Show Git status and remotes |
+| `Log` | Show recent commits |
+| `Doctor` / `Diagnose` | Diagnose Java, Gradle, Git, SDK, and branch setup |
+| `Branch` | Safely rename local `master` to `main` when clean |
+| `Upstream` | Fetch Estranged upstream without merging |
+| `Shortcuts` | List shortcuts |
+| `Setup` | Reinstall shortcut commands |
 
-The general command accepts forms such as `epd Update`, `epd Test`, `Eternal Update`, and `Eternal Test`. Standalone aliases are also installed, including `Update`, `Test`, `Check`, `Build`, `Status`, `Version`, `Doctor`, and `Setup`.
+The old `epd-*`, `epd`, `Eternal`, and `EPD` command aliases are no longer installed.
 
 ## Build requirements
 
