@@ -15,6 +15,7 @@ on:
       - "gradle.properties"
       - "gradle/**"
       - "gradlew"
+      - "scripts/**"
       - "VERSION"
       - ".github/workflows/android-ci.yml"
   pull_request:
@@ -57,7 +58,7 @@ jobs:
 
       - name: Check Termux shortcut installers and launch behavior
         run: |
-          for script in scripts/install-termux-shortcuts.sh scripts/test-termux-shortcuts.sh scripts/test-apk-management.sh scripts/test-remote-updater.sh scripts/epd-apk scripts/update-epd-app.sh scripts/setup-epd-signing.sh; do bash -n "$script"; done
+          for script in scripts/install-termux-shortcuts.sh scripts/project-shortcut-dispatch.sh scripts/test-termux-shortcuts.sh scripts/test-apk-management.sh scripts/test-remote-updater.sh scripts/epd-apk scripts/update-epd-app.sh scripts/setup-epd-signing.sh; do bash -n "$script"; done
           sh -n scripts/epd
           bash scripts/test-termux-shortcuts.sh
           bash scripts/test-remote-updater.sh
