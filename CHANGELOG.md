@@ -15,6 +15,11 @@
 - Added the remote APK updater, stable signing-key setup and APK validation.
 - Added fast Termux workflows and retained optional local Gradle builds.
 
+## 0.0.0.3 — APK management and release helpers
+
+- Added APK inspection, validation, backups and installer handoff.
+- Added project-scoped Termux commands and status/diagnostic helpers.
+
 ## 0.0.0.2 — Project-scoped Termux commands
 
 - Reworked Aster and Eternal Pixel Dungeon Termux shortcuts to check the current working directory before running.
