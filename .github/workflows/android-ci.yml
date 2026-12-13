@@ -41,7 +41,7 @@ on:
 
 concurrency:
   group: epd-android-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 permissions:
   contents: read
