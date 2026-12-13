@@ -4,7 +4,9 @@ ROOT="$HOME/Eternal-Pixel-Dungeon"
 [ -d "$ROOT" ] || { echo "Eternal Pixel Dungeon checkout not found at $ROOT" >&2; exit 2; }
 ROOT="$(CDPATH= cd -- "$ROOT" && pwd -P)"
 [ -f "$ROOT/scripts/epd" ] || { echo "Eternal Pixel Dungeon dispatcher is missing." >&2; exit 2; }
-[ -f "$ROOT/scripts/epd-apk" ] || { echo "Eternal APK helper is missing." >&2; exit 2; }
+for required in epd-apk update-epd-app.sh setup-epd-signing.sh; do
+  [ -f "$ROOT/scripts/$required" ] || { echo "Eternal helper is missing: $required" >&2; exit 2; }
+done
 [ -n "${PREFIX:-}" ] || { echo "Run this installer from Termux." >&2; exit 2; }
 SHORTCUTS="$HOME/.shortcuts"
 mkdir -p "$SHORTCUTS"
@@ -34,23 +36,21 @@ WIDGET
   chmod 700 "$target"
 }
 
-# Remove only obsolete EPD widget labels being replaced by Aster-consistent names.
 for old in "Eternal Doctor" "Eternal Log" "Eternal Android" "Eternal Setup"; do
   rm -f "$SHORTCUTS/$old"
 done
 
-# Shared actions use Aster's canonical labels. EPD-only operations retain clear names.
 for item in \
   "Help:help" "Backup:backup" "Update:update" "Update App:update-app" \
   "Run:run" "Check:check" "Build:build" "Install:install" \
-  "Build Install:build-install" "APK:apk" "APK Backup:apk-backup" \
-  "Test:test" "Deps:deps" "Lint:lint" "Release:release" "Clean:clean" \
-  "Status:status" "Logs:logs" "Version:version" "Diagnose:diagnose" \
+  "Build Install:build-install" "Signing Setup:signing-setup" \
+  "APK:apk" "APK Backup:apk-backup" "Test:test" "Deps:deps" \
+  "Lint:lint" "Release:release" "Clean:clean" "Status:status" \
+  "Logs:logs" "Version:version" "Diagnose:diagnose" \
   "Upstream:upstream" "Shortcuts:shortcuts" "Branch:branch"; do
   write_widget "${item%%:*}" "${item#*:}"
 done
 
-# Keep the existing prefix-free executable commands, self-locating from any directory.
 if [ -d "$PREFIX/bin" ] && [ -w "$PREFIX/bin" ]; then BIN="$PREFIX/bin"; else BIN="$HOME/.local/bin"; mkdir -p "$BIN"; fi
 make_wrapper() {
   local name="$1" action="$2"
@@ -67,18 +67,17 @@ for entry in \
   Help:help Backup:backup Update:update Pull:pull UpdateApp:update-app \
   Run:run Deps:deps Test:test Tests:tests Check:check Verify:verify \
   Lint:lint Build:build Android:android Install:install BuildInstall:build-install \
-  APK:apk APKBackup:apk-backup Release:release Clean:clean Status:status \
-  Log:logs Logs:logs Version:version Doctor:diagnose Diagnose:diagnose \
-  Upstream:upstream Shortcuts:shortcuts Setup:setup Branch:branch; do
+  SetupSigning:signing-setup APK:apk APKBackup:apk-backup Release:release \
+  Clean:clean Status:status Log:logs Logs:logs Version:version \
+  Doctor:diagnose Diagnose:diagnose Upstream:upstream Shortcuts:shortcuts \
+  Setup:setup Branch:branch; do
   make_wrapper "${entry%%:*}" "${entry#*:}"
 done
 
-# Remove obsolete project-prefix executable aliases only.
 for name in epd epd-update epd-pull epd-upstream epd-deps epd-test epd-check epd-verify epd-lint epd-build epd-android epd-release epd-clean epd-status epd-log epd-version epd-doctor epd-shortcuts epd-setup epd-help epd-branch epd-diagnose; do
   rm -f "$BIN/$name"
 done
 
-# Replace only EPD's own block. Never consume shared or other-project sections.
 BASHRC="$HOME/.bashrc"
 TMP="$(mktemp)"
 if [ -f "$BASHRC" ]; then
@@ -116,6 +115,7 @@ EternalTest() { eternal_command test "$@"; }
 EternalBuild() { eternal_command build "$@"; }
 EternalInstall() { eternal_command install "$@"; }
 EternalBuildInstall() { eternal_command build-install "$@"; }
+EternalSigningSetup() { eternal_command signing-setup "$@"; }
 EternalAPK() { eternal_command apk "$@"; }
 EternalAPKBackup() { eternal_command apk-backup "$@"; }
 EternalStatus() { eternal_command status "$@"; }
@@ -128,6 +128,6 @@ BLOCK
 bash -n "$TMP"
 mv "$TMP" "$BASHRC"
 echo "Installed Eternal global prefixes: Eternal, eternal, EPD, and matching Eternal* helpers."
-echo "Common action labels now match Aster; EPD-only actions remain available."
+echo "Update App now uses GitHub Actions; Build remains the optional local Gradle build."
 echo "Apply shell changes with: source ~/.bashrc"
 echo "Refresh the Termux:Widget shortcut list."

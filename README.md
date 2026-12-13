@@ -2,7 +2,7 @@
 
 **Eternal Pixel Dungeon** is an Android-first, single-player, turn-based roguelike built on the open-source Estranged Pixel Dungeon codebase. This repository is the beginning of a larger independent game project: new classes, races, enemies, bosses, items, progression systems, secrets, and story will be developed in stages.
 
-> **Current development version: 0.0.0.3** — validated APK installation, backup and launch commands, with Aster-compatible shortcut names. The game is still an early work in progress.
+> **Current development version: 0.0.0.4** — GitHub-hosted Android builds, Aster-style remote APK updates, stable signing and faster Termux workflows. The game is still an early work in progress.
 
 ## Project identity
 
@@ -12,10 +12,54 @@
 | Android application ID | `com.lordazrath.eternalpixeldungeon` |
 | Android source namespace | `com.shatteredpixel.shatteredpixeldungeon.android` (retained for compatibility) |
 | Version name | Root `VERSION` file |
-| Android version code | `1008` |
+| Android version code | `1008` (kept stable for this development line) |
+| Minimum Android API | `24` |
 | Primary platform | Android |
 
 The Android application ID is separate from the Java namespace. Keeping the inherited namespace avoids breaking the existing launcher class and manifest-relative activity names. The new application ID allows Eternal Pixel Dungeon to be installed alongside the original Estranged Pixel Dungeon app.
+
+## Fast Termux workflow
+
+The normal phone workflow no longer compiles Gradle locally:
+
+| Command | Purpose |
+| --- | --- |
+| `Eternal Update` | Pull source updates from GitHub |
+| `Eternal Update App` | Reuse the latest successful GitHub APK build, or request a new one when needed; validate, back up and open the installer |
+| `Eternal Run` | Launch the installed game |
+| `Eternal Status` | Show source and local APK status |
+| `Eternal Check` | Run verification checks |
+
+`Update App` uses GitHub Actions and the GitHub CLI (`gh`); it does not run Gradle on the phone. It waits for an in-progress build, reuses a successful artifact where possible, and only requests a fresh workflow run when there is no usable build. The APK is checked for ZIP integrity, package ID, version, version code and launcher activity before replacing the local APK. The previous APK is backed up, and Android's installer still requires confirmation.
+
+## One-time remote signing setup
+
+Android only permits an installed app to be updated by an APK signed with the same certificate. The remote builder therefore needs the phone's existing Gradle debug keystore; otherwise a GitHub-hosted debug build would have a different signature and Android would reject it as an update.
+
+1. Install and authenticate GitHub CLI in Termux (`pkg install gh`, then `gh auth login`).
+2. Run `Eternal Signing Setup` once. It uploads the existing `~/.android/debug.keystore` as the encrypted repository Actions secret `EPD_DEBUG_KEYSTORE_BASE64`.
+3. The script deliberately refuses to generate a replacement key, because that would not match an already-installed local build.
+
+The workflow uses a temporary key for pull-request compile checks if the secret is not configured, but it does not publish an installable APK in that case. Builds on `main` require the stable key and publish the validated APK artifact for 14 days.
+
+## Optional local development commands
+
+| Command | Purpose |
+| --- | --- |
+| `Build` | Build Android debug APK locally (requires Android SDK) |
+| `Build Install` | Local Gradle build, back up previous APK, then open installer |
+| `Install` | Validate and open the current local APK installer |
+| `APK` / `APK Backup` | Inspect APK metadata or create a backup |
+| `Test` | Run core JVM tests |
+| `Deps` | Refresh Gradle dependencies |
+| `Lint` | Run Android lint (requires SDK) |
+| `Release` | Build Android release APK (requires SDK) |
+| `Clean` | Clean Gradle outputs |
+| `Logs` | Show recent Git commits |
+| `Version` | Show app version and identifiers |
+| `Diagnose` | Diagnose Java, Gradle, Git, SDK and Android helper tools |
+| `Upstream` | Fetch Estranged upstream without merging |
+| `Shortcuts` | List and refresh Termux shortcuts |
 
 ## Termux command shortcuts
 
@@ -27,41 +71,16 @@ bash scripts/install-termux-shortcuts.sh
 source ~/.bashrc
 ```
 
-The global `Eternal <command>` prefix (also `eternal` and `EPD`) works from any directory and runs inside `~/Eternal-Pixel-Dungeon`. Invoking `Eternal` without a command changes the interactive shell into the project directory. Prefix calls with a command use a subshell, so they leave the caller's directory unchanged. Termux:Widget entries use the same action labels as Aster wherever actions overlap (for example, `Eternal Update`, `Eternal Update App`, `Eternal Run`, `Eternal Check`, `Eternal Diagnose` and `Eternal Status`). EPD-specific actions retain their own names.
-
-| Command | Purpose |
-| --- | --- |
-| `Help` | Show command help |
-| `Backup` | Back up the current debug APK |
-| `Update` / `Pull` | Fast-forward from GitHub `origin/main` |
-| `Update App` | Build, preserve the previous APK, then open the installer |
-| `Run` | Launch the installed game |
-| `Check` / `Verify` | Run Gradle verification checks |
-| `Build` / `Android` | Build Android debug APK (requires SDK) |
-| `Install` | Validate and open the debug APK in Android's installer |
-| `Build Install` | Build, back up the previous APK, and open the installer |
-| `APK` / `APK Backup` | Inspect APK metadata or create an APK backup |
-| `Test` | Run core JVM tests |
-| `Deps` | Refresh Gradle dependencies |
-| `Lint` | Run Android lint (requires SDK) |
-| `Release` | Build Android release APK (requires SDK) |
-| `Clean` | Clean Gradle outputs |
-| `Status` | Show Git status, remotes and debug APK availability |
-| `Logs` | Show recent Git commits |
-| `Version` | Show app version and identifiers |
-| `Diagnose` | Diagnose Java, Gradle, Git, SDK and Android helper tools |
-| `Branch` | Safely rename local `master` to `main` when clean |
-| `Upstream` | Fetch Estranged upstream without merging |
-| `Shortcuts` | List and refresh Termux shortcuts |
-
+The global `Eternal <command>` prefix (also `eternal` and `EPD`) works from any directory and runs inside `~/Eternal-Pixel-Dungeon`. Invoking `Eternal` without a command changes the interactive shell into the project directory. Prefix calls with a command use a subshell, so they leave the caller's directory unchanged. Termux:Widget entries use the same action labels as Aster wherever actions overlap (for example, `Eternal Update`, `Eternal Update App`, `Eternal Run`, `Eternal Check`, `Eternal Diagnose` and `Eternal Status`). EPD-only actions retain their own names, including `Eternal Build` and the one-time `Eternal Signing Setup`.
 
 ## Build requirements
 
 - JDK 17
 - Gradle wrapper (Gradle 8.13)
 - Android SDK Platform 35 and Android build tools 35.0.0 for local Android builds
+- GitHub CLI (`gh`) authenticated to `LordAzrath/Eternal-Pixel-Dungeon` for remote APK updates and signing setup
 
-On-device Termux builds need an Android SDK configured through `ANDROID_HOME`, `ANDROID_SDK_ROOT`, or `local.properties`. If the SDK is not installed on the phone, GitHub Actions can build the APK on a hosted runner and publish it as an artifact.
+GitHub Actions installs the Android SDK on hosted Linux runners. The Android SDK is not required on the phone for the normal `Update App` workflow.
 
 ## Project direction
 
