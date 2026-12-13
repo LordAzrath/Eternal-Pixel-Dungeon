@@ -88,6 +88,6 @@ case "$COMMAND" in
   shortcuts)
     printf '%s\n' "Standalone commands: Help, Update, Pull, Deps, Test, Tests, Check, Verify, Lint, Build, Android, Release, Clean, Status, Log, Version, Doctor, Diagnose, Upstream, Shortcuts, Setup, Branch"
     ;;
-  install-shortcuts|setup-shortcuts|setup) sh "$ROOT/scripts/install-termux-shortcuts.sh" ;;
+  install-shortcuts|setup-shortcuts|setup) bash "$ROOT/scripts/install-termux-shortcuts.sh" ;;
   *) echo "Unknown command: $COMMAND"; usage; exit 2 ;;
 esac
