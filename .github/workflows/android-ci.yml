@@ -60,7 +60,7 @@ jobs:
         run: |
           for script in scripts/install-termux-shortcuts.sh scripts/project-shortcut-dispatch.sh scripts/test-termux-shortcuts.sh scripts/test-apk-management.sh scripts/test-remote-updater.sh scripts/epd-apk scripts/update-epd-app.sh scripts/setup-epd-signing.sh; do bash -n "$script"; done
           sh -n scripts/epd
-          bash -x scripts/test-termux-shortcuts.sh
+          bash scripts/test-termux-shortcuts.sh
           bash scripts/test-remote-updater.sh
 
       - name: Set up Java 17
