@@ -49,6 +49,7 @@ for label in Help Backup Update "Update App" Run Check Build Install "Build Inst
   grep -Fq 'exec bash -l' "$widget"
   bash -n "$widget"
 done
+echo "Shortcut fixture contents:"; ls -la "$TEST_HOME/.shortcuts"
 for obsolete in Doctor Log Android Setup; do
   [ ! -e "$TEST_HOME/.shortcuts/Eternal $obsolete" ] || { echo "Obsolete widget remains: $obsolete" >&2; exit 1; }
 done
