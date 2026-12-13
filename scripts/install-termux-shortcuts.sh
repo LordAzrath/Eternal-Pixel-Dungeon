@@ -4,7 +4,7 @@ SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 ROOT=$(CDPATH= cd -- "$SCRIPT_DIR/.." && pwd)
 EXPECTED="$ROOT"
 CURRENT=$(pwd -P)
-case "$PREFIX" in
+case "${PREFIX:-}" in
   "") echo "This shortcut installer is intended for Termux." >&2; exit 2 ;;
 esac
 case "$ROOT" in "$HOME/Eternal-Pixel-Dungeon") ;; *) echo "Unexpected EPD location: $ROOT (expected $HOME/Eternal-Pixel-Dungeon)" >&2; exit 2 ;; esac
