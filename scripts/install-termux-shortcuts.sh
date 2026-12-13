@@ -4,9 +4,11 @@ ROOT="$HOME/Eternal-Pixel-Dungeon"
 [ -d "$ROOT" ] || { echo "Eternal Pixel Dungeon checkout not found at $ROOT" >&2; exit 2; }
 ROOT="$(CDPATH= cd -- "$ROOT" && pwd -P)"
 [ -f "$ROOT/scripts/epd" ] || { echo "Eternal Pixel Dungeon dispatcher is missing." >&2; exit 2; }
+[ -f "$ROOT/scripts/epd-apk" ] || { echo "Eternal APK helper is missing." >&2; exit 2; }
 [ -n "${PREFIX:-}" ] || { echo "Run this installer from Termux." >&2; exit 2; }
 SHORTCUTS="$HOME/.shortcuts"
 mkdir -p "$SHORTCUTS"
+
 write_widget() {
   local label="$1" action="$2" target
   target="$SHORTCUTS/Eternal $label"
@@ -21,7 +23,7 @@ fi
 ROOT="$(CDPATH= cd -- "$ROOT" && pwd -P)" || exit 2
 cd "$ROOT" || exit 2
 WIDGET
-  printf 'sh "$ROOT/scripts/epd" %q\n' "$action" >> "$target"
+  printf 'bash "$ROOT/scripts/epd" %q\n' "$action" >> "$target"
   cat >> "$target" <<'WIDGET'
 RESULT=$?
 echo
@@ -31,19 +33,24 @@ exec bash -l
 WIDGET
   chmod 700 "$target"
 }
-for label in Help Update Deps Test Check Lint Build Android Release Clean Status Log Version Doctor Diagnose Upstream Shortcuts Setup Branch; do
-  case "$label" in
-    Help) action=help;; Update) action=update;; Deps) action=deps;; Test) action=test;;
-    Check) action=check;; Lint) action=lint;; Build) action=build;; Android) action=android;;
-    Release) action=release;; Clean) action=clean;; Status) action=status;; Log) action=log;;
-    Version) action=version;; Doctor) action=doctor;; Diagnose) action=diagnose;;
-    Upstream) action=upstream;; Shortcuts) action=shortcuts;; Setup) action=setup;; Branch) action=branch;;
-  esac
-  write_widget "$label" "$action"
+
+# Remove only obsolete EPD widget labels being replaced by Aster-consistent names.
+for old in "Eternal Doctor" "Eternal Log" "Eternal Android" "Eternal Setup"; do
+  rm -f "$SHORTCUTS/$old"
 done
 
-# Keep the existing prefix-free executable commands, but make each one
-# self-locating so it is safe to invoke from any starting directory.
+# Shared actions use Aster's canonical labels. EPD-only operations retain clear names.
+for item in \
+  "Help:help" "Backup:backup" "Update:update" "Update App:update-app" \
+  "Run:run" "Check:check" "Build:build" "Install:install" \
+  "Build Install:build-install" "APK:apk" "APK Backup:apk-backup" \
+  "Test:test" "Deps:deps" "Lint:lint" "Release:release" "Clean:clean" \
+  "Status:status" "Logs:logs" "Version:version" "Diagnose:diagnose" \
+  "Upstream:upstream" "Shortcuts:shortcuts" "Branch:branch"; do
+  write_widget "${item%%:*}" "${item#*:}"
+done
+
+# Keep the existing prefix-free executable commands, self-locating from any directory.
 if [ -d "$PREFIX/bin" ] && [ -w "$PREFIX/bin" ]; then BIN="$PREFIX/bin"; else BIN="$HOME/.local/bin"; mkdir -p "$BIN"; fi
 make_wrapper() {
   local name="$1" action="$2"
@@ -56,20 +63,28 @@ exec bash "\$ROOT/scripts/epd" "$action" "\$@"
 EOF
   chmod 755 "$BIN/$name"
 }
-for entry in Help:help Update:update Pull:pull Deps:deps Test:test Tests:tests Check:check Verify:verify Lint:lint Build:build Android:android Release:release Clean:clean Status:status Log:log Version:version Doctor:doctor Diagnose:diagnose Upstream:upstream Shortcuts:shortcuts Setup:setup Branch:branch; do
+for entry in \
+  Help:help Backup:backup Update:update Pull:pull UpdateApp:update-app \
+  Run:run Deps:deps Test:test Tests:tests Check:check Verify:verify \
+  Lint:lint Build:build Android:android Install:install BuildInstall:build-install \
+  APK:apk APKBackup:apk-backup Release:release Clean:clean Status:status \
+  Log:logs Logs:logs Version:version Doctor:diagnose Diagnose:diagnose \
+  Upstream:upstream Shortcuts:shortcuts Setup:setup Branch:branch; do
   make_wrapper "${entry%%:*}" "${entry#*:}"
 done
+
 # Remove obsolete project-prefix executable aliases only.
 for name in epd epd-update epd-pull epd-upstream epd-deps epd-test epd-check epd-verify epd-lint epd-build epd-android epd-release epd-clean epd-status epd-log epd-version epd-doctor epd-shortcuts epd-setup epd-help epd-branch epd-diagnose; do
   rm -f "$BIN/$name"
 done
 
+# Replace only EPD's own block. Never consume shared or other-project sections.
 BASHRC="$HOME/.bashrc"
 TMP="$(mktemp)"
 if [ -f "$BASHRC" ]; then
   awk '
-    $0 == "# >>> PROJECT-SCOPED COMMANDS >>>" || $0 == "# >>> ETERNAL PREFIX >>>" { skip=1; next }
-    $0 == "# <<< PROJECT-SCOPED COMMANDS <<<" || $0 == "# <<< ETERNAL PREFIX <<<" { skip=0; next }
+    $0 == "# >>> ETERNAL PREFIX >>>" { skip=1; next }
+    $0 == "# <<< ETERNAL PREFIX <<<" { skip=0; next }
     !skip { print }
   ' "$BASHRC" > "$TMP"
 fi
@@ -92,17 +107,26 @@ Eternal() {
 eternal() { Eternal "$@"; }
 EPD() { Eternal "$@"; }
 EternalHelp() { eternal_command help "$@"; }
+EternalBackup() { eternal_command backup "$@"; }
 EternalUpdate() { eternal_command update "$@"; }
+EternalUpdateApp() { eternal_command update-app "$@"; }
+EternalRun() { eternal_command run "$@"; }
+EternalCheck() { eternal_command check "$@"; }
 EternalTest() { eternal_command test "$@"; }
 EternalBuild() { eternal_command build "$@"; }
+EternalInstall() { eternal_command install "$@"; }
+EternalBuildInstall() { eternal_command build-install "$@"; }
+EternalAPK() { eternal_command apk "$@"; }
+EternalAPKBackup() { eternal_command apk-backup "$@"; }
 EternalStatus() { eternal_command status "$@"; }
-EternalDoctor() { eternal_command doctor "$@"; }
+EternalDiagnose() { eternal_command diagnose "$@"; }
+EternalLogs() { eternal_command logs "$@"; }
 EternalShortcuts() { eternal_command shortcuts "$@"; }
 # <<< ETERNAL PREFIX <<<
 BLOCK
 bash -n "$TMP"
 mv "$TMP" "$BASHRC"
-echo "Installed Eternal global prefixes: Eternal, eternal, EPD, and Eternal* helpers."
-echo "Eternal-prefixed commands change the current shell into $ROOT before dispatch; widgets and standalone commands enter it in their launch process."
+echo "Installed Eternal global prefixes: Eternal, eternal, EPD, and matching Eternal* helpers."
+echo "Common action labels now match Aster; EPD-only actions remain available."
 echo "Apply shell changes with: source ~/.bashrc"
 echo "Refresh the Termux:Widget shortcut list."
