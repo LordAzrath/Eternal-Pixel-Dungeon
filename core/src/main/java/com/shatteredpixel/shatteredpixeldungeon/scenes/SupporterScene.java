@@ -23,7 +23,6 @@ package com.shatteredpixel.shatteredpixeldungeon.scenes;
 
 import com.shatteredpixel.shatteredpixeldungeon.Chrome;
 import com.shatteredpixel.shatteredpixeldungeon.ShatteredPixelDungeon;
-import com.shatteredpixel.shatteredpixeldungeon.messages.Languages;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.ui.ExitButton;
 import com.shatteredpixel.shatteredpixeldungeon.ui.Icons;
@@ -83,30 +82,14 @@ public class SupporterScene extends PixelScene {
 			@Override
 			protected void onClick() {
 				super.onClick();
-				String link = "https://github.com/Hoto-Mocha/Re-ARranged-Pixel-Dungeon";
+				String link = "https://github.com/LordAzrath/Eternal-Pixel-Dungeon";
 				ShatteredPixelDungeon.platform.openURI(link);
 			}
 		};
 		link.icon(Icons.get(Icons.GITHUB));
 		link.textColor(Window.TITLE_COLOR);
-		link.setSize(elementWidth/2-GAP/2, BTN_HEIGHT);
+		link.setSize(elementWidth, BTN_HEIGHT);
 		add(link);
-
-		StyledButton discord = new StyledButton(Chrome.Type.GREY_BUTTON_TR, Messages.get(this, "discord_link")){
-			@Override
-			protected void onClick() {
-				super.onClick();
-				String link = "https://discord.gg/kPdqgrEsSQ";
-				if (Messages.lang() != Languages.KOREAN) {
-					link = "https://discord.gg/yHhXxbrsP3";
-				}
-				ShatteredPixelDungeon.platform.openURI(link);
-			}
-		};
-		discord.icon(Icons.get(Icons.DISCORD));
-		discord.textColor(Window.TITLE_COLOR);
-		discord.setSize(elementWidth/2-GAP/2, BTN_HEIGHT);
-		add(discord);
 
 		float elementHeight = msg.height() + BTN_HEIGHT + GAP;
 
@@ -117,7 +100,6 @@ public class SupporterScene extends PixelScene {
 		align(msg);
 
 		link.setPos(left, msg.bottom()+GAP);
-		discord.setPos(link.right()+GAP, msg.bottom()+GAP);
 		align(link);
 
 	}
@@ -139,13 +121,11 @@ public class SupporterScene extends PixelScene {
 			add(bg);
 
 			String message = Messages.get(SupporterScene.class, "intro");
-			message += "\n\n" + Messages.get(SupporterScene.class, "discord_msg");
-			message += "\n\n- Cocoa(Hoto-Mocha)";
 
 			text = PixelScene.renderTextBlock(message, 6);
 			add(text);
 
-			icon = Icons.get(Icons.ARRANGED);
+			icon = Icons.get(Icons.INFO);
 			add(icon);
 
 		}

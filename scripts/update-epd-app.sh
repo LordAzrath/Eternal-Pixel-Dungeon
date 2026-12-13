@@ -94,7 +94,7 @@ fi
 
 BADGING="$(aapt2 dump badging "$DOWNLOADED_APK")"
 printf '%s\n' "$BADGING" | grep -Fq "name='com.lordazrath.eternalpixeldungeon'" || fail "Downloaded APK has the wrong application ID."
-printf '%s\n' "$BADGING" | grep -Fq "versionCode='1008'" || fail "Downloaded APK has an unexpected Android version code."
+printf '%s\n' "$BADGING" | grep -Fq "versionCode='1009'" || fail "Downloaded APK has an unexpected Android version code."
 printf '%s\n' "$BADGING" | grep -Fq "launchable-activity: name='com.shatteredpixel.shatteredpixeldungeon.android.AndroidLauncher'" || fail "Downloaded APK has the wrong launcher activity."
 
 echo "[4/4] Backing up the previous APK and handing off the new one..."

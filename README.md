@@ -2,17 +2,17 @@
 
 **Eternal Pixel Dungeon** is an Android-first, single-player, turn-based roguelike built on the open-source Estranged Pixel Dungeon codebase. This repository is the beginning of a larger independent game project: new classes, races, enemies, bosses, items, progression systems, secrets, and story will be developed in stages.
 
-> **Current development version: 0.0.0.4** — GitHub-hosted Android builds, Aster-style remote APK updates, stable signing and faster Termux workflows. The game is still an early work in progress.
+> **Current development version: 0.0.0.5** — a complete Eternal Pixel Dungeon identity overhaul, with a new Obsidian Reliquary brand system and refreshed Android launcher treatment. The game remains an early work in progress.
 
 ## Project identity
 
 | Setting | Value |
 | --- | --- |
-| Display name | Eternal Pixel Dungeon |
+| Display name | Eternal Pixel Dungeon |\n| Brand system | [Obsidian Reliquary](BRAND_GUIDE.md) |\n| Core line | The depths remember. |
 | Android application ID | `com.lordazrath.eternalpixeldungeon` |
 | Android source namespace | `com.shatteredpixel.shatteredpixeldungeon.android` (retained for compatibility) |
 | Version name | Root `VERSION` file |
-| Android version code | `1008` (kept stable for this development line) |
+| Android version code | `1009` (incremented for 0.0.0.5) |
 | Minimum Android API | `24` |
 | Primary platform | Android |
 
