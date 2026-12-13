@@ -76,8 +76,10 @@ project_command() {
     node "$HOME/Aster/scripts/aster-command.js" "$@"
   elif [ "$here" = "$HOME/Eternal-Pixel-Dungeon" ]; then
     sh "$HOME/Eternal-Pixel-Dungeon/scripts/epd" "$@"
+  elif [ "$here" = "$HOME/pixel-art-engine" ]; then
+    sh "$HOME/pixel-art-engine/scripts/pixel-art-studio" "$@"
   else
-    echo "Project command refused: enter ~/Aster or ~/Eternal-Pixel-Dungeon first." >&2
+    echo "Project command refused: enter ~/Aster, ~/Eternal-Pixel-Dungeon, or ~/pixel-art-engine first." >&2
     return 2
   fi
 }
@@ -102,5 +104,5 @@ mv "$TMP" "$BASHRC"
 
 echo "Installed prefix-free, directory-scoped EPD commands in $BIN."
 echo "They only run from $ROOT; they do not change directories."
-echo "The same shell commands dispatch to Aster when run inside ~/Aster."
+echo "The same shell commands dispatch by directory to Aster, EPD, or Pixel Art Studio."
 echo "Apply shell commands now: . ~/.bashrc"
