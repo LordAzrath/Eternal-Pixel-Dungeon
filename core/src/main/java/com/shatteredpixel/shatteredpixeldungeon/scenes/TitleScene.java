@@ -62,6 +62,7 @@ public class TitleScene extends PixelScene {
 
 	private BitmapText title;
 	private BitmapText subtitle;
+	private BitmapText tagline;
 
 	private StyledButton btnPlay;
 	//private StyledButton btnSupport;
@@ -101,24 +102,32 @@ public class TitleScene extends PixelScene {
 
 		title = new BitmapText("ETERNAL", pixelFont);
 		title.measure();
-		title.hardlight(0xE5D3A0);
+		title.hardlight(0xE7C98B);
 		add(title);
 
 		subtitle = new BitmapText("PIXEL DUNGEON", pixelFont);
 		subtitle.measure();
-		subtitle.hardlight(0x55D7B2);
+		subtitle.hardlight(0x9AD9C2);
 		add(subtitle);
 
-		float titleBlockHeight = title.height() + subtitle.height() + 4;
+		tagline = new BitmapText("THE DEPTHS REMEMBER", pixelFont);
+		tagline.measure();
+		tagline.hardlight(0x83919A);
+		add(tagline);
+
+		float titleBlockHeight = title.height() + subtitle.height() + tagline.height() + 10;
 		float topRegion = Math.max(titleBlockHeight + 12, h * 0.45f);
 
 		title.x = insets.left + (w - title.width()) / 2f;
 		title.y = insets.top + 2 + (topRegion - titleBlockHeight) / 2f;
 		subtitle.x = insets.left + (w - subtitle.width()) / 2f;
-		subtitle.y = title.y + title.height() + 4;
+		subtitle.y = title.y + title.height() + 3;
+		tagline.x = insets.left + (w - tagline.width()) / 2f;
+		tagline.y = subtitle.y + subtitle.height() + 4;
 
 		align(title);
 		align(subtitle);
+		align(tagline);
 
 		final Chrome.Type GREY_TR = Chrome.Type.GREY_BUTTON_TR;
 		
@@ -289,6 +298,7 @@ public class TitleScene extends PixelScene {
 
 		title.am = alpha;
 		subtitle.am = alpha;
+		tagline.am = alpha;
 
 		btnPlay.enable(alpha != 0);
 		//btnSupport.enable(alpha != 0);
@@ -309,6 +319,7 @@ public class TitleScene extends PixelScene {
 		btnAbout.alpha(alpha);
 
 		version.alpha(alpha);
+		tagline.alpha(alpha);
 		btnFade.icon().alpha(alpha);
 		if (btnExit != null){
 			btnExit.enable(alpha != 0);
@@ -397,10 +408,7 @@ public class TitleScene extends PixelScene {
 					protected void onSelect(int index) {
 						if (index == 0) {
 							Updates.launchUpdate(Updates.updateData());
-						} else if (index == 1){
-							String linkUrl = "https://play.google.com/store/apps/details?id=com.rearrangedpixel.rearrangedpixeldungon";
-							ShatteredPixelDungeon.platform.openURI( linkUrl );
-						} else if (index == 2){
+						} else if (index == 1 || index == 2){
 							ShatteredPixelDungeon.switchNoFade( ChangesScene.class );
 						}
 					}
