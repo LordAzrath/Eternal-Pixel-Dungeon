@@ -79,6 +79,8 @@ wrapper_out="$(cd "$TEST_HOME/Eternal-Pixel-Dungeon" && HOME="$TEST_HOME" "$TEST
 grep -Fq 'ARGS: <signing-setup>' <<< "$wrapper_out"
 wrapper_out="$(cd "$TEST_HOME/Eternal-Pixel-Dungeon" && HOME="$TEST_HOME" "$TEST_HOME/prefix/bin/SigningSetup")"
 grep -Fq 'ARGS: <signing-setup>' <<< "$wrapper_out"
+wrapper_out="$(cd "$TEST_HOME/Eternal-Pixel-Dungeon" && HOME="$TEST_HOME" "$TEST_HOME/prefix/bin/Signing" Setup)"
+grep -Fq 'ARGS: <signing-setup>' <<< "$wrapper_out"
 
 bash "$SOURCE_ROOT/scripts/test-apk-management.sh"
 echo "Eternal Pixel Dungeon Termux shortcut integration tests passed."
