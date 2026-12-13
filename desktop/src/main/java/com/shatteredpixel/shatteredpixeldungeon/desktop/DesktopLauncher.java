@@ -106,7 +106,7 @@ public class DesktopLauncher {
 				} else {
 					TinyFileDialogs.tinyfd_messageBox(title + " Has Crashed!",
 							title + " has run into an error it cannot recover from and has crashed, sorry about that!\n\n" +
-									"If you could, please issue this error message to the github page: (https://github.com/Hoto-Mocha/Re-ARranged-Pixel-Dungeon/issues)\n\n" +
+									"If you could, please issue this error message to the github page: (https://github.com/LordAzrath/Eternal-Pixel-Dungeon/issues)\n\n" +
 									"version: " + Game.version + "\n" +
 									exceptionMsg,
 							"ok", "error", false);
