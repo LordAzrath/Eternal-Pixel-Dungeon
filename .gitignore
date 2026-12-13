@@ -1,5 +1,6 @@
 # Built application files
 *.apk
+/backups/
 
 # Files for the Dalvik VM
 *.dex
