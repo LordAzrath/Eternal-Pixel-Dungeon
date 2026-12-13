@@ -12,6 +12,16 @@ VERSION=$(cat "$ROOT/VERSION" 2>/dev/null || printf 'unknown')
 COMMAND=${1:-help}
 if [ "$#" -gt 0 ]; then shift; fi
 COMMAND=$(printf '%s' "$COMMAND" | tr '[:upper:]' '[:lower:]')
+
+# Accept the same natural multiword action forms used by Aster.
+NEXT=$(printf '%s' "${1:-}" | tr '[:upper:]' '[:lower:]')
+case "$COMMAND:$NEXT" in
+  build:install) COMMAND=build-install; shift ;;
+  update:app) COMMAND=update-app; shift ;;
+  apk:backup) COMMAND=backup; shift ;;
+  apk:inspect) COMMAND=apk; shift ;;
+esac
+
 usage() {
   printf '%s\n' "Eternal Pixel Dungeon v$VERSION" "" "Usage: <command>" "" \
     "  help                 Show this help" \
@@ -22,11 +32,17 @@ usage() {
     "  check / verify       Run Gradle verification checks" \
     "  lint                 Run Android lint (requires SDK)" \
     "  build / android      Build Android debug APK (requires SDK)" \
+    "  install              Validate and open the debug APK installer" \
+    "  build install        Build, back up the previous APK, then install" \
+    "  update app           Alias for build install" \
+    "  run                  Launch the installed Android game" \
+    "  apk                  Inspect the debug APK and its SHA-256" \
+    "  backup               Back up the current debug APK" \
     "  release              Build Android release APK (requires SDK)" \
     "  clean                Clean Gradle outputs" \
-    "  status               Show Git status and remotes" \
-    "  log                  Show recent commits" \
-    "  doctor / diagnose    Diagnose the development environment" \
+    "  status               Show Git status, remotes, and debug APK" \
+    "  logs                 Show recent Git commits" \
+    "  diagnose             Diagnose the development environment" \
     "  branch               Safely rename local master to main" \
     "  upstream             Fetch Estranged upstream; never merge automatically" \
     "  shortcuts            List installed shortcut commands" \
@@ -56,17 +72,36 @@ case "$COMMAND" in
   test|tests) ./gradlew --no-daemon :core:test :SPD-classes:test ;;
   check|verify) ./gradlew --no-daemon check ;;
   lint) require_sdk; ./gradlew --no-daemon :android:lintDebug ;;
-  build|android|assemble) require_sdk; ./gradlew --no-daemon :android:assembleDebug; echo "APK: android/build/outputs/apk/debug/" ;;
+  build|android|assemble) require_sdk; ./gradlew --no-daemon :android:assembleDebug; echo "APK: android/build/outputs/apk/debug/android-debug.apk" ;;
+  install|install-apk) bash "$SCRIPT_DIR/epd-apk" install "$@" ;;
+  build-install|update-app) require_sdk; bash "$SCRIPT_DIR/epd-apk" build-install "$@" ;;
+  run|launch) bash "$SCRIPT_DIR/epd-apk" run "$@" ;;
+  apk|inspect) bash "$SCRIPT_DIR/epd-apk" apk "$@" ;;
+  backup|apk-backup|backup-apk) bash "$SCRIPT_DIR/epd-apk" backup "$@" ;;
   release|build-release) require_sdk; ./gradlew --no-daemon :android:assembleRelease; echo "APK: android/build/outputs/apk/release/" ;;
   clean) ./gradlew clean ;;
-  status) printf 'Eternal Pixel Dungeon v%s\n' "$VERSION"; git status --short --branch; git remote -v ;;
-  log|history) git --no-pager log -10 --oneline --decorate ;;
-  doctor|diagnose)
-    echo "===== ETERNAL PIXEL DUNGEON DOCTOR ====="
+  status)
+    printf 'Eternal Pixel Dungeon v%s\n' "$VERSION"
+    git status --short --branch
+    git remote -v
+    APK="$ROOT/android/build/outputs/apk/debug/android-debug.apk"
+    if [ -s "$APK" ]; then
+      printf 'Debug APK: present (%s bytes)\n' "$(wc -c < "$APK" | tr -d ' ')"
+      if command -v sha256sum >/dev/null 2>&1; then sha256sum "$APK"; fi
+    else
+      echo "Debug APK: not built"
+    fi
+    ;;
+  logs|log|history) git --no-pager log -10 --oneline --decorate ;;
+  diagnose|doctor)
+    echo "===== ETERNAL PIXEL DUNGEON DIAGNOSE ====="
     printf 'Project: %s\nVersion: %s (code 1008)\n' "$ROOT" "$VERSION"
     if command -v java >/dev/null 2>&1; then java -version 2>&1 | head -n 1; else echo "Java: MISSING"; fi
     if command -v git >/dev/null 2>&1; then git --version; else echo "Git: MISSING"; fi
     if sdk_configured; then echo "Android SDK: configured"; else echo "Android SDK: not configured"; fi
+    for tool in aapt2 unzip sha256sum termux-open am; do
+      if command -v "$tool" >/dev/null 2>&1; then printf '%s: %s\n' "$tool" "$(command -v "$tool")"; else printf '%s: unavailable\n' "$tool"; fi
+    done
     echo "Gradle wrapper:"; ./gradlew --version
     echo "Git branch:"; git branch --show-current
     echo "Git remotes:"; git remote -v
@@ -86,7 +121,7 @@ case "$COMMAND" in
     git log --oneline --decorate -10 HEAD..upstream/master
     ;;
   shortcuts)
-    printf '%s\n' "Standalone commands: Help, Update, Pull, Deps, Test, Tests, Check, Verify, Lint, Build, Android, Release, Clean, Status, Log, Version, Doctor, Diagnose, Upstream, Shortcuts, Setup, Branch"
+    printf '%s\n' "Help, Backup, Update, Update App, Run, Check, Build, Install, Build Install, APK, Status, Diagnose, Test, Deps, Lint, Release, Clean, Logs, Version, Upstream, Shortcuts, Setup, Branch"
     ;;
   install-shortcuts|setup-shortcuts|setup) bash "$ROOT/scripts/install-termux-shortcuts.sh" ;;
   *) echo "Unknown command: $COMMAND"; usage; exit 2 ;;

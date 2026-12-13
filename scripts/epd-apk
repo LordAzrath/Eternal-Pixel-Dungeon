@@ -1,0 +1,106 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+SCRIPT_DIR="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd -P)"
+ROOT="$(CDPATH= cd -- "$SCRIPT_DIR/.." && pwd -P)"
+PACKAGE_ID="com.lordazrath.eternalpixeldungeon"
+DEBUG_APK="$ROOT/android/build/outputs/apk/debug/android-debug.apk"
+BACKUP_DIR="$ROOT/backups/apk"
+
+fail() { echo "EPD APK: $*" >&2; exit 2; }
+need_tool() { command -v "$1" >/dev/null 2>&1 || fail "Required command unavailable: $1"; }
+
+resolve_apk() {
+  local requested="${1:-$DEBUG_APK}"
+  case "$requested" in
+    /*) APK="$requested" ;;
+    *) APK="$ROOT/$requested" ;;
+  esac
+  [ -f "$APK" ] || fail "APK not found: $APK"
+  [ -s "$APK" ] || fail "APK is empty: $APK"
+}
+
+validate_apk() {
+  need_tool unzip
+  need_tool aapt2
+  unzip -tq "$APK" >/dev/null 2>&1 || fail "APK ZIP integrity check failed."
+  local badging
+  badging="$(aapt2 dump badging "$APK" 2>/dev/null)" || fail "aapt2 could not read APK metadata."
+  APK_PACKAGE="$(printf '%s\n' "$badging" | sed -n "s/^package: name='\([^']*\)'.*/\1/p" | head -n 1)"
+  APK_VERSION="$(printf '%s\n' "$badging" | sed -n "s/^package:.* versionName='\([^']*\)'.*/\1/p" | head -n 1)"
+  APK_VERSION_CODE="$(printf '%s\n' "$badging" | sed -n "s/^package:.* versionCode='\([^']*\)'.*/\1/p" | head -n 1)"
+  APK_ACTIVITY="$(printf '%s\n' "$badging" | sed -n "s/^launchable-activity: name='\([^']*\)'.*/\1/p" | head -n 1)"
+  [ "$APK_PACKAGE" = "$PACKAGE_ID" ] || fail "Unexpected package ID '${APK_PACKAGE:-missing}' (expected $PACKAGE_ID)."
+  [ -n "$APK_ACTIVITY" ] || fail "No launcher activity found in APK."
+}
+
+print_apk_info() {
+  local bytes digest
+  bytes="$(wc -c < "$APK" | tr -d ' ')"
+  digest="$(sha256sum "$APK" | awk '{print $1}')"
+  printf 'APK: %s\nPackage: %s\nVersion: %s\nVersion code: %s\nLauncher: %s\nSize: %s bytes\nSHA-256: %s\n' \
+    "$APK" "$APK_PACKAGE" "${APK_VERSION:-unknown}" "${APK_VERSION_CODE:-unknown}" "$APK_ACTIVITY" "$bytes" "$digest"
+}
+
+backup_apk() {
+  local source="$1" stamp target
+  [ -f "$source" ] && [ -s "$source" ] || fail "APK to back up does not exist or is empty: $source"
+  mkdir -p "$BACKUP_DIR"
+  stamp="$(date '+%Y%m%d-%H%M%S')"
+  target="$BACKUP_DIR/$(basename "${source%.apk}")-$stamp.apk"
+  if [ -e "$target" ]; then target="$BACKUP_DIR/$(basename "${source%.apk}")-$stamp-$$.apk"; fi
+  cp -p "$source" "$target"
+  cmp -s "$source" "$target" || fail "Backup verification failed: $target"
+  echo "Backup created: $target"
+  echo "SHA-256: $(sha256sum "$target" | awk '{print $1}')"
+}
+
+ACTION="${1:-help}"
+shift || true
+cd "$ROOT"
+
+case "$ACTION" in
+  install)
+    [ "$#" -le 1 ] || fail "Usage: Install [apk-path]"
+    resolve_apk "${1:-$DEBUG_APK}"
+    validate_apk
+    print_apk_info
+    need_tool termux-open
+    echo
+    echo "Opening Android's package installer. Confirm installation on the device."
+    echo "If Android blocks this, allow Termux to install unknown apps in Android settings."
+    termux-open "$APK"
+    ;;
+  build-install|update-app)
+    [ "$#" -eq 0 ] || fail "Usage: Build Install (or Update App)"
+    if [ -s "$DEBUG_APK" ]; then
+      echo "Preserving the current debug APK before rebuilding."
+      backup_apk "$DEBUG_APK"
+    else
+      echo "No previous debug APK exists; nothing to back up."
+    fi
+    echo "Building the Android debug APK..."
+    ./gradlew --no-daemon :android:assembleDebug
+    exec bash "$SCRIPT_DIR/epd-apk" install "$DEBUG_APK"
+    ;;
+  run|launch)
+    [ "$#" -eq 0 ] || fail "Usage: Run"
+    need_tool am
+    echo "Requesting Android to launch $PACKAGE_ID..."
+    am start -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -p "$PACKAGE_ID"
+    ;;
+  apk|inspect)
+    [ "$#" -le 1 ] || fail "Usage: APK [apk-path]"
+    resolve_apk "${1:-$DEBUG_APK}"
+    validate_apk
+    print_apk_info
+    ;;
+  backup|apk-backup|backup-apk)
+    [ "$#" -le 1 ] || fail "Usage: Backup [apk-path]"
+    resolve_apk "${1:-$DEBUG_APK}"
+    backup_apk "$APK"
+    ;;
+  *)
+    fail "Unknown APK action '$ACTION'. Use install, build-install, run, apk, or backup."
+    ;;
+esac
