@@ -15,6 +15,7 @@ EOF
 : > "$TEST_HOME/Eternal-Pixel-Dungeon/scripts/epd-apk"
 : > "$TEST_HOME/Eternal-Pixel-Dungeon/scripts/update-epd-app.sh"
 : > "$TEST_HOME/Eternal-Pixel-Dungeon/scripts/setup-epd-signing.sh"
+cp "$SOURCE_ROOT/scripts/project-shortcut-dispatch.sh" "$TEST_HOME/Eternal-Pixel-Dungeon/scripts/project-shortcut-dispatch.sh"
 chmod +x "$TEST_HOME/Eternal-Pixel-Dungeon/scripts/epd"
 cat > "$TEST_HOME/.bashrc" <<'EOF'
 # preserve-me
