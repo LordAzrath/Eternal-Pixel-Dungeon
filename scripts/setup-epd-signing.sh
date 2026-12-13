@@ -2,7 +2,8 @@
 set -Eeuo pipefail
 
 REPO="LordAzrath/Eternal-Pixel-Dungeon"
-KEYSTORE="${ANDROID_USER_HOME:-$HOME/.android}/debug.keystore"
+# Android Gradle Plugin's default debug signing config always uses this path.
+KEYSTORE="$HOME/.android/debug.keystore"
 
 echo "=== Eternal Pixel Dungeon signing setup ==="
 command -v gh >/dev/null 2>&1 || { echo "GitHub CLI (gh) is required. Install it with: pkg install gh" >&2; exit 2; }
