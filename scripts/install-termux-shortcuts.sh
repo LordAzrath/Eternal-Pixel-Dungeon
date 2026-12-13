@@ -82,7 +82,13 @@ eternal_command() {
   [ -f "$root/scripts/epd" ] || { echo "Eternal Pixel Dungeon dispatcher is missing." >&2; return 2; }
   ( cd "$root" && bash "$root/scripts/epd" "$@" )
 }
-Eternal() { if [ "$#" -eq 0 ]; then cd "$HOME/Eternal-Pixel-Dungeon"; else eternal_command "$@"; fi; }
+Eternal() {
+  local root
+  root="$(CDPATH= cd -- "$HOME/Eternal-Pixel-Dungeon" 2>/dev/null && pwd -P)" || { echo "Eternal Pixel Dungeon checkout not found at $HOME/Eternal-Pixel-Dungeon" >&2; return 2; }
+  [ -f "$root/scripts/epd" ] || { echo "Eternal Pixel Dungeon dispatcher is missing." >&2; return 2; }
+  cd "$root" || return 2
+  if [ "$#" -gt 0 ]; then bash "$root/scripts/epd" "$@"; fi
+}
 eternal() { Eternal "$@"; }
 EPD() { Eternal "$@"; }
 EternalHelp() { eternal_command help "$@"; }
@@ -97,6 +103,6 @@ BLOCK
 bash -n "$TMP"
 mv "$TMP" "$BASHRC"
 echo "Installed Eternal global prefixes: Eternal, eternal, EPD, and Eternal* helpers."
-echo "Eternal-prefixed commands, widgets, and standalone commands enter $ROOT before dispatch."
+echo "Eternal-prefixed commands change the current shell into $ROOT before dispatch; widgets and standalone commands enter it in their launch process."
 echo "Apply shell changes with: source ~/.bashrc"
 echo "Refresh the Termux:Widget shortcut list."
