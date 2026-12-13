@@ -93,7 +93,7 @@ Aster() {
 }
 aster() { Aster "$@"; }
 EOF
-for name in Help Update Pull Deps Test Tests Check Verify Lint Build Android Release Clean Status Log Version Doctor Diagnose Upstream Shortcuts Setup Branch; do
+for name in Help Update Pull Deps Test Tests Check Verify Lint Build Android Release Clean Status Log Version Doctor Diagnose Upstream Shortcuts Setup Branch Index Catalog Search Assets Asset; do
   lower=$(printf '%s' "$name" | tr '[:upper:]' '[:lower:]')
   printf '%s() { project_command %s "$@"; }\n' "$name" "$lower" >> "$TMP"
 done
