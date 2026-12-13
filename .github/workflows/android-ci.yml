@@ -30,6 +30,10 @@ jobs:
           build-tools: 35.0.0
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
+      - name: Check Termux shortcut installers and launch behavior
+        run: |
+          bash -n scripts/install-termux-shortcuts.sh scripts/test-termux-shortcuts.sh
+          bash scripts/test-termux-shortcuts.sh
       - name: Run core tests
         run: ./gradlew --no-daemon :core:test :SPD-classes:test
       - name: Build Android debug APK
