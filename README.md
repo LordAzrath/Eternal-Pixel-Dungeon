@@ -21,13 +21,13 @@ The Android application ID is separate from the Java namespace. Keeping the inhe
 
 Install or refresh the commands from inside the project:
 
-```sh
+```bash
 cd ~/Eternal-Pixel-Dungeon
-sh scripts/install-termux-shortcuts.sh
-. ~/.bashrc
+bash scripts/install-termux-shortcuts.sh
+source ~/.bashrc
 ```
 
-Commands are directory-scoped. They run only while the current directory is exactly `~/Eternal-Pixel-Dungeon`; the same command names dispatch to Aster only while inside `~/Aster`. Running them elsewhere is refused. Commands do not silently change directories.
+The global `Eternal <command>` prefix (also `eternal` and `EPD`) works from any directory and runs inside `~/Eternal-Pixel-Dungeon`. Invoking `Eternal` without a command changes the interactive shell into the project directory. Prefix calls with a command use a subshell, so they leave the caller's directory unchanged. Termux:Widget entries are named `Eternal Help`, `Eternal Update`, etc. and always enter the project before dispatching.
 
 | Command | Purpose |
 | --- | --- |
@@ -49,7 +49,7 @@ Commands are directory-scoped. They run only while the current directory is exac
 | `Shortcuts` | List shortcuts |
 | `Setup` | Reinstall shortcut commands |
 
-The old `epd-*`, `epd`, `Eternal`, and `EPD` command aliases are no longer installed.
+The obsolete `epd-*` executable aliases are removed; the intentional global shell prefixes `Eternal`, `eternal`, and `EPD` are installed by the shortcut installer.
 
 ## Build requirements
 
