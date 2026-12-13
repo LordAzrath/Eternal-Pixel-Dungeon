@@ -110,7 +110,7 @@ jobs:
           BADGING="$("$ANDROID_HOME/build-tools/35.0.0/aapt2" dump badging "$APK")"
           echo "$BADGING" | grep -F "name='com.lordazrath.eternalpixeldungeon'"
           echo "$BADGING" | grep -F "versionName='$(cat VERSION)'"
-          echo "$BADGING" | grep -F "versionCode='1008'"
+          echo "$BADGING" | grep -F "versionCode='1009'"
           echo "$BADGING" | grep -F "launchable-activity: name='com.shatteredpixel.shatteredpixeldungeon.android.AndroidLauncher'"
 
       - name: Upload installable debug APK
