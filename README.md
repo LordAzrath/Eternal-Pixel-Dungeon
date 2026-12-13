@@ -2,7 +2,7 @@
 
 **Eternal Pixel Dungeon** is an Android-first, single-player, turn-based roguelike built on the open-source Estranged Pixel Dungeon codebase. This repository is the beginning of a larger independent game project: new classes, races, enemies, bosses, items, progression systems, secrets, and story will be developed in stages.
 
-> **Current development version: 0.0.0.2** — directory-scoped Termux commands and shortcut cleanup. The game is still an early work in progress.
+> **Current development version: 0.0.0.3** — validated APK installation, backup and launch commands, with Aster-compatible shortcut names. The game is still an early work in progress.
 
 ## Project identity
 
@@ -27,29 +27,33 @@ bash scripts/install-termux-shortcuts.sh
 source ~/.bashrc
 ```
 
-The global `Eternal <command>` prefix (also `eternal` and `EPD`) works from any directory and runs inside `~/Eternal-Pixel-Dungeon`. Invoking `Eternal` without a command changes the interactive shell into the project directory. Prefix calls with a command use a subshell, so they leave the caller's directory unchanged. Termux:Widget entries are named `Eternal Help`, `Eternal Update`, etc. and always enter the project before dispatching.
+The global `Eternal <command>` prefix (also `eternal` and `EPD`) works from any directory and runs inside `~/Eternal-Pixel-Dungeon`. Invoking `Eternal` without a command changes the interactive shell into the project directory. Prefix calls with a command use a subshell, so they leave the caller's directory unchanged. Termux:Widget entries use the same action labels as Aster wherever actions overlap (for example, `Eternal Update`, `Eternal Update App`, `Eternal Run`, `Eternal Check`, `Eternal Diagnose` and `Eternal Status`). EPD-specific actions retain their own names.
 
 | Command | Purpose |
 | --- | --- |
 | `Help` | Show command help |
+| `Backup` | Back up the current debug APK |
 | `Update` / `Pull` | Fast-forward from GitHub `origin/main` |
-| `Version` | Show app version and identifiers |
-| `Deps` | Refresh Gradle dependencies |
-| `Test` | Run core JVM tests |
-| `Check` / `Verify` | Run Gradle checks |
-| `Lint` | Run Android lint (requires SDK) |
+| `Update App` | Build, preserve the previous APK, then open the installer |
+| `Run` | Launch the installed game |
+| `Check` / `Verify` | Run Gradle verification checks |
 | `Build` / `Android` | Build Android debug APK (requires SDK) |
+| `Install` | Validate and open the debug APK in Android's installer |
+| `Build Install` | Build, back up the previous APK, and open the installer |
+| `APK` / `APK Backup` | Inspect APK metadata or create an APK backup |
+| `Test` | Run core JVM tests |
+| `Deps` | Refresh Gradle dependencies |
+| `Lint` | Run Android lint (requires SDK) |
 | `Release` | Build Android release APK (requires SDK) |
 | `Clean` | Clean Gradle outputs |
-| `Status` | Show Git status and remotes |
-| `Log` | Show recent commits |
-| `Doctor` / `Diagnose` | Diagnose Java, Gradle, Git, SDK, and branch setup |
+| `Status` | Show Git status, remotes and debug APK availability |
+| `Logs` | Show recent Git commits |
+| `Version` | Show app version and identifiers |
+| `Diagnose` | Diagnose Java, Gradle, Git, SDK and Android helper tools |
 | `Branch` | Safely rename local `master` to `main` when clean |
 | `Upstream` | Fetch Estranged upstream without merging |
-| `Shortcuts` | List shortcuts |
-| `Setup` | Reinstall shortcut commands |
+| `Shortcuts` | List and refresh Termux shortcuts |
 
-The obsolete `epd-*` executable aliases are removed; the intentional global shell prefixes `Eternal`, `eternal`, and `EPD` are installed by the shortcut installer.
 
 ## Build requirements
 
