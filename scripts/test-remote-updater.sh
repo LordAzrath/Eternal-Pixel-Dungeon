@@ -10,7 +10,7 @@ mkdir -p "$ROOT/scripts" "$ROOT/android/build/outputs/apk/debug" "$MOCK"
 cp "$SOURCE_ROOT/scripts/update-epd-app.sh" "$ROOT/scripts/"
 cp "$SOURCE_ROOT/scripts/epd-apk" "$ROOT/scripts/"
 TEST_VERSION="$(tr -d '[:space:]' < "$SOURCE_ROOT/VERSION")"
-TEST_VERSION_CODE="$(sed -n 's/.*appVersionCode = \\([0-9]*\\).*/\\1/p' "$SOURCE_ROOT/build.gradle")"
+TEST_VERSION_CODE="$(awk '/appVersionCode =/ { print $3; exit }' "$SOURCE_ROOT/build.gradle")"
 export MOCK_VERSION="$TEST_VERSION"
 export MOCK_VERSION_CODE="$TEST_VERSION_CODE"
 export MOCK_VERSION_B64="$(printf '%s\n' "$TEST_VERSION" | base64 | tr -d '\n')"
@@ -35,7 +35,7 @@ esac
 EOF
 cat > "$MOCK/aapt2" <<'EOF'
 #!/usr/bin/env sh
-cat <<'BADGING'
+cat <<BADGING
 package: name='com.lordazrath.eternalpixeldungeon' versionCode='$MOCK_VERSION_CODE' versionName='$MOCK_VERSION'
 launchable-activity: name='com.shatteredpixel.shatteredpixeldungeon.android.AndroidLauncher'
 BADGING
