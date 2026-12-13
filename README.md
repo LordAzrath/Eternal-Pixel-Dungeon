@@ -12,7 +12,7 @@
 | Android application ID | `com.lordazrath.eternalpixeldungeon` |
 | Android source namespace | `com.shatteredpixel.shatteredpixeldungeon.android` (retained for compatibility) |
 | Version name | Root `VERSION` file |
-| Android version code | `1008` (kept stable for this development line) |
+| Android version code | `1009` (incremented for 0.0.0.5) |
 | Minimum Android API | `24` |
 | Primary platform | Android |
 
