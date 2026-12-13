@@ -5,7 +5,7 @@ REPO="LordAzrath/Eternal-Pixel-Dungeon"
 WORKFLOW="android-ci.yml"
 ARTIFACT="eternal-pixel-dungeon-android-debug"
 ROOT="$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd -P)"
-VERSION="$(tr -d '[:space:]' < "$ROOT/VERSION")"
+LOCAL_VERSION="$(tr -d '[:space:]' < "$ROOT/VERSION")"
 DEBUG_APK="$ROOT/android/build/outputs/apk/debug/android-debug.apk"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
@@ -15,6 +15,13 @@ fail() { echo "Eternal Update App: $*" >&2; exit 2; }
 echo "=== Eternal Pixel Dungeon App Update ==="
 command -v gh >/dev/null 2>&1 || fail "GitHub CLI (gh) is required. Install it with: pkg install gh"
 gh auth status >/dev/null 2>&1 || fail "GitHub CLI is not authenticated. Run: gh auth login"
+VERSION_B64="$(gh api "repos/$REPO/contents/VERSION" --jq .content)" || fail "Could not read the latest version from GitHub main."
+VERSION="$(printf '%s' "$VERSION_B64" | base64 --decode | tr -d '[:space:]')"
+[ -n "$VERSION" ] || fail "GitHub main returned an empty version."
+if [ "$LOCAL_VERSION" != "$VERSION" ]; then
+  echo "Local source is v$LOCAL_VERSION; the app updater will use GitHub main v$VERSION."
+  echo "Run Eternal Update separately when you want to sync the source checkout."
+fi
 
 download_artifact() {
   local run_id="$1" destination="$2"
