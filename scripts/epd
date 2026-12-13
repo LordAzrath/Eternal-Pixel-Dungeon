@@ -14,7 +14,8 @@ if [ "$#" -gt 0 ]; then shift; fi
 COMMAND=$(printf '%s' "$COMMAND" | tr '[:upper:]' '[:lower:]')
 
 # Accept the same natural multiword action forms used by Aster.
-case "$COMMAND:${1:-}" in
+NEXT=$(printf '%s' "${1:-}" | tr '[:upper:]' '[:lower:]')
+case "$COMMAND:$NEXT" in
   build:install) COMMAND=build-install; shift ;;
   update:app) COMMAND=update-app; shift ;;
   apk:backup) COMMAND=backup; shift ;;
