@@ -50,6 +50,8 @@ public class AboutScene extends PixelScene {
 	@Override
 	public void create() {
 		super.create();
+		// This build presents EPD as the sole product identity; source credits remain below.
+		selectedVersion = ChangesScene.MOD_VERS.EPD;
 
 		final float colWidth = 120;
 		final float fullWidth = colWidth * (landscape() ? 2 : 1);
@@ -121,6 +123,10 @@ public class AboutScene extends PixelScene {
 		epd.icon(Icons.INFO.get());
 		epd.setRect(insets.left + w/2 - (modBtnSize+1)*1.5f, insets.top+padding, modBtnSize, modBtnSize);
 		add(epd);
+		// Historical source-project selectors are intentionally hidden from the player-facing About screen.
+		spd.visible = false;
+		rpd.visible = false;
+		epd.visible = false;
 
 		if (selectedVersion == ChangesScene.MOD_VERS.EPD) {
 			float creditLeft = landscape() ? (w - fullWidth)/2f - 6 : (w - fullWidth)/2f;
