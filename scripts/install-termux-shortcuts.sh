@@ -1,108 +1,102 @@
-#!/usr/bin/env sh
-set -eu
-SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
-ROOT=$(CDPATH= cd -- "$SCRIPT_DIR/.." && pwd)
-EXPECTED="$ROOT"
-CURRENT=$(pwd -P)
-case "${PREFIX:-}" in
-  "") echo "This shortcut installer is intended for Termux." >&2; exit 2 ;;
-esac
-case "$ROOT" in "$HOME/Eternal-Pixel-Dungeon") ;; *) echo "Unexpected EPD location: $ROOT (expected $HOME/Eternal-Pixel-Dungeon)" >&2; exit 2 ;; esac
-
-if [ -d "$PREFIX/bin" ] && [ -w "$PREFIX/bin" ]; then
-  BIN="$PREFIX/bin"
-else
-  BIN="$HOME/.local/bin"
-  mkdir -p "$BIN"
+#!/usr/bin/env bash
+set -Eeuo pipefail
+ROOT="$HOME/Eternal-Pixel-Dungeon"
+[ -d "$ROOT" ] || { echo "Eternal Pixel Dungeon checkout not found at $ROOT" >&2; exit 2; }
+ROOT="$(CDPATH= cd -- "$ROOT" && pwd -P)"
+[ -f "$ROOT/scripts/epd" ] || { echo "Eternal Pixel Dungeon dispatcher is missing." >&2; exit 2; }
+[ -n "${PREFIX:-}" ] || { echo "Run this installer from Termux." >&2; exit 2; }
+SHORTCUTS="$HOME/.shortcuts"
+mkdir -p "$SHORTCUTS"
+write_widget() {
+  local label="$1" action="$2" target
+  target="$SHORTCUTS/Eternal $label"
+  cat > "$target" <<'WIDGET'
+#!/data/data/com.termux/files/usr/bin/bash
+set -u
+ROOT="$HOME/Eternal-Pixel-Dungeon"
+if [ ! -d "$ROOT" ] || [ ! -f "$ROOT/scripts/epd" ]; then
+  echo "Eternal Pixel Dungeon checkout or dispatcher is missing: $ROOT"
+  read -r -p "Press Enter to close... " _; exit 2
 fi
-
-# Prefix-free command wrappers. Each checks the caller's current directory;
-# no wrapper changes directories or runs from outside this checkout.
-make_wrapper() {
-  name="$1"
-  action="$2"
-  target="$BIN/$name"
-  cat > "$target" <<EOF
-#!/usr/bin/env sh
-EXPECTED_ROOT="$ROOT"
-CURRENT_ROOT=\$(pwd -P)
-if [ "\$CURRENT_ROOT" != "\$EXPECTED_ROOT" ]; then
-  echo "Eternal Pixel Dungeon commands only run from \$EXPECTED_ROOT" >&2
-  exit 2
-fi
-exec sh "$ROOT/scripts/epd" "$action" "\$@"
-EOF
-  chmod 755 "$target"
+ROOT="$(CDPATH= cd -- "$ROOT" && pwd -P)" || exit 2
+cd "$ROOT" || exit 2
+WIDGET
+  printf 'sh "$ROOT/scripts/epd" %q\n' "$action" >> "$target"
+  cat >> "$target" <<'WIDGET'
+RESULT=$?
+echo
+echo "Eternal Pixel Dungeon command finished with exit code $RESULT."
+read -r -p "Press Enter to close... " _
+exit "$RESULT"
+WIDGET
+  chmod 700 "$target"
 }
-
-for entry in \
-  "Help:help" "Update:update" "Pull:pull" "Deps:deps" "Test:test" \
-  "Tests:test" "Check:check" "Verify:verify" "Lint:lint" "Build:build" \
-  "Android:android" "Release:release" "Clean:clean" "Status:status" \
-  "Log:log" "Version:version" "Doctor:doctor" "Diagnose:diagnose" \
-  "Upstream:upstream" "Shortcuts:shortcuts" "Setup:install-shortcuts" \
-  "Branch:branch"; do
-  name=${entry%%:*}
-  action=${entry#*:}
-  make_wrapper "$name" "$action"
+for label in Help Update Deps Test Check Lint Build Android Release Clean Status Log Version Doctor Diagnose Upstream Shortcuts Setup Branch; do
+  case "$label" in
+    Help) action=help;; Update) action=update;; Deps) action=deps;; Test) action=test;;
+    Check) action=check;; Lint) action=lint;; Build) action=build;; Android) action=android;;
+    Release) action=release;; Clean) action=clean;; Status) action=status;; Log) action=log;;
+    Version) action=version;; Doctor) action=doctor;; Diagnose) action=diagnose;;
+    Upstream) action=upstream;; Shortcuts) action=shortcuts;; Setup) action=setup;; Branch) action=branch;;
+  esac
+  write_widget "$label" "$action"
 done
 
-# Delete the old global EPD-prefixed/general aliases.
-for name in epd eternal Eternal EPD epd-update epd-pull epd-upstream epd-deps \
-  epd-test epd-check epd-verify epd-lint epd-build epd-android epd-release \
-  epd-clean epd-status epd-log epd-version epd-doctor epd-shortcuts \
-  epd-setup epd-help epd-branch epd-diagnose; do
+# Keep the existing prefix-free executable commands, but make each one
+# self-locating so it is safe to invoke from any starting directory.
+if [ -d "$PREFIX/bin" ] && [ -w "$PREFIX/bin" ]; then BIN="$PREFIX/bin"; else BIN="$HOME/.local/bin"; mkdir -p "$BIN"; fi
+make_wrapper() {
+  local name="$1" action="$2"
+  cat > "$BIN/$name" <<EOF
+#!/usr/bin/env bash
+ROOT="$ROOT"
+[ -d "\$ROOT" ] && [ -f "\$ROOT/scripts/epd" ] || { echo "Eternal Pixel Dungeon checkout or dispatcher missing." >&2; exit 2; }
+cd "\$ROOT" || exit 2
+exec bash "\$ROOT/scripts/epd" "$action" "\$@"
+EOF
+  chmod 755 "$BIN/$name"
+}
+for entry in Help:help Update:update Pull:pull Deps:deps Test:test Tests:tests Check:check Verify:verify Lint:lint Build:build Android:android Release:release Clean:clean Status:status Log:log Version:version Doctor:doctor Diagnose:diagnose Upstream:upstream Shortcuts:shortcuts Setup:setup Branch:branch; do
+  make_wrapper "${entry%%:*}" "${entry#*:}"
+done
+# Remove obsolete project-prefix executable aliases only.
+for name in epd epd-update epd-pull epd-upstream epd-deps epd-test epd-check epd-verify epd-lint epd-build epd-android epd-release epd-clean epd-status epd-log epd-version epd-doctor epd-shortcuts epd-setup epd-help epd-branch epd-diagnose; do
   rm -f "$BIN/$name"
 done
 
-# Install the same shared shell dispatcher as Aster. Re-running either
-# project's installer leaves one consistent, directory-aware command layer.
 BASHRC="$HOME/.bashrc"
-TMP=$(mktemp)
+TMP="$(mktemp)"
 if [ -f "$BASHRC" ]; then
   awk '
-    $0 == "# >>> PROJECT-SCOPED COMMANDS >>>" { skip=1; next }
-    $0 == "# <<< PROJECT-SCOPED COMMANDS <<<" { skip=0; next }
+    $0 == "# >>> PROJECT-SCOPED COMMANDS >>>" || $0 == "# >>> ETERNAL PREFIX >>>" { skip=1; next }
+    $0 == "# <<< PROJECT-SCOPED COMMANDS <<<" || $0 == "# <<< ETERNAL PREFIX <<<" { skip=0; next }
     !skip { print }
   ' "$BASHRC" > "$TMP"
 fi
-cat >> "$TMP" <<'EOF'
+cat >> "$TMP" <<'BLOCK'
 
-# >>> PROJECT-SCOPED COMMANDS >>>
-project_command() {
-  local here
-  here="$(pwd -P)"
-  if [ "$here" = "$HOME/Aster" ]; then
-    node "$HOME/Aster/scripts/aster-command.js" "$@"
-  elif [ "$here" = "$HOME/Eternal-Pixel-Dungeon" ]; then
-    sh "$HOME/Eternal-Pixel-Dungeon/scripts/epd" "$@"
-  elif [ "$here" = "$HOME/pixel-art-engine" ]; then
-    sh "$HOME/pixel-art-engine/scripts/pixel-art-studio" "$@"
-  else
-    echo "Project command refused: enter ~/Aster, ~/Eternal-Pixel-Dungeon, or ~/pixel-art-engine first." >&2
-    return 2
-  fi
+# >>> ETERNAL PREFIX >>>
+eternal_command() {
+  local root
+  root="$(CDPATH= cd -- "$HOME/Eternal-Pixel-Dungeon" 2>/dev/null && pwd -P)" || { echo "Eternal Pixel Dungeon checkout not found at $HOME/Eternal-Pixel-Dungeon" >&2; return 2; }
+  [ -f "$root/scripts/epd" ] || { echo "Eternal Pixel Dungeon dispatcher is missing." >&2; return 2; }
+  ( cd "$root" && bash "$root/scripts/epd" "$@" )
 }
-Aster() {
-  if [ "$#" -eq 0 ]; then cd "$HOME/Aster"; return; fi
-  if [ "$(pwd -P)" != "$HOME/Aster" ]; then
-    echo "Aster commands only run from $HOME/Aster" >&2
-    return 2
-  fi
-  node "$HOME/Aster/scripts/aster-command.js" "$@"
-}
-aster() { Aster "$@"; }
-EOF
-for name in Help Update Pull Deps Test Tests Check Verify Lint Build Android Release Clean Status Log Version Doctor Diagnose Upstream Shortcuts Setup Branch Index Catalog Search Assets Asset; do
-  lower=$(printf '%s' "$name" | tr '[:upper:]' '[:lower:]')
-  printf '%s() { project_command %s "$@"; }\n' "$name" "$lower" >> "$TMP"
-done
-cat >> "$TMP" <<'EOF'
-# <<< PROJECT-SCOPED COMMANDS <<<
-EOF
+Eternal() { if [ "$#" -eq 0 ]; then cd "$HOME/Eternal-Pixel-Dungeon"; else eternal_command "$@"; fi; }
+eternal() { Eternal "$@"; }
+EPD() { Eternal "$@"; }
+EternalHelp() { eternal_command help "$@"; }
+EternalUpdate() { eternal_command update "$@"; }
+EternalTest() { eternal_command test "$@"; }
+EternalBuild() { eternal_command build "$@"; }
+EternalStatus() { eternal_command status "$@"; }
+EternalDoctor() { eternal_command doctor "$@"; }
+EternalShortcuts() { eternal_command shortcuts "$@"; }
+# <<< ETERNAL PREFIX <<<
+BLOCK
+bash -n "$TMP"
 mv "$TMP" "$BASHRC"
-
-echo "Installed prefix-free, directory-scoped EPD commands in $BIN."
-echo "They only run from $ROOT; they do not change directories."
-echo "The same shell commands dispatch by directory to Aster, EPD, or Pixel Art Studio."
-echo "Apply shell commands now: . ~/.bashrc"
+echo "Installed Eternal global prefixes: Eternal, eternal, EPD, and Eternal* helpers."
+echo "Eternal-prefixed commands, widgets, and standalone commands enter $ROOT before dispatch."
+echo "Apply shell changes with: source ~/.bashrc"
+echo "Refresh the Termux:Widget shortcut list."
