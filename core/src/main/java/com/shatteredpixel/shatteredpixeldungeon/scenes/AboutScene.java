@@ -136,7 +136,7 @@ public class AboutScene extends PixelScene {
 					"Developed by: _LordAzrath_\nAn independent Pixel Dungeon project built on the open-source Estranged Pixel Dungeon codebase.",
 					"Project repository",
 					"https://github.com/LordAzrath/Eternal-Pixel-Dungeon");
-			eternal.setRect(creditLeft, spd.bottom()+5, 120, 0);
+			eternal.setRect(creditLeft, insets.top+padding, 120, 0);
 			content.add(eternal);
 
 			CreditsBlock source = new CreditsBlock(false, Window.WHITE,
